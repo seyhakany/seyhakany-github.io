@@ -4,7 +4,7 @@ export const site = {
   url: "https://seyhakany.github.io/seyhakany-github.io",
   title: "Seyhakany Chheng, lead web developer",
   description:
-    "Portfolio of Seyhakany Chheng, a lead web developer with over 6 years of front-end experience in React, Next.js, Vue and Angular.",
+    "Portfolio of Seyhakany Chheng, a lead web developer with over 7 years of front-end experience in React, Next.js, Vue and Angular.",
 } as const;
 
 /** The home page keeps the classic design. The new one lives beside it until it takes over. */
