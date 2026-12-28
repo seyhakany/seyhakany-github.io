@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from "react";
 import { keepInPlace } from "@/components/keepInPlace";
 import { content, type Language } from "@/content/translations";
-import { currentHole } from "@/components/theme/blackHole";
+import { currentVortex } from "@/components/theme/vortex";
 import { greet } from "./greeting";
 import { LANGUAGE_KEY } from "./languageScript";
 import { turnText } from "./turnText";
@@ -31,7 +31,7 @@ let turning = false;
 
 /** Turns the text over in a wave from the button, while the tiles greet the visitor in the new language. */
 export function toggleLanguage(button: Element) {
-  if (turning || currentHole()) return;
+  if (turning || currentVortex()) return;
   const next = current() === "en" ? "km" : "en";
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     change(next);

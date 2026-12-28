@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { GREETING_MS, greetingAt } from "@/experience/animation/greeting";
-import { HOLE_MS, SWALLOW_MS, TURN_MS, holeAt, spiral } from "@/experience/animation/hole";
+import { VORTEX_MS, SWALLOW_MS, TURN_MS, vortexAt, spiral } from "@/experience/animation/vortex";
 import { TILE_COUNT } from "@/experience/formations/types";
 
-describe("black hole", () => {
+describe("vortex", () => {
   it("starts and ends with the page in place, and is empty when the theme changes", () => {
-    for (const age of [0, HOLE_MS]) expect(holeAt(age)).toMatchObject({ swallowed: 0, size: 0 });
-    for (const age of [SWALLOW_MS, TURN_MS - 1, TURN_MS + 1]) expect(holeAt(age).swallowed).toBe(1);
+    for (const age of [0, VORTEX_MS]) expect(vortexAt(age)).toMatchObject({ swallowed: 0, eye: 0 });
+    for (const age of [SWALLOW_MS, TURN_MS - 1, TURN_MS + 1]) expect(vortexAt(age).swallowed).toBe(1);
   });
 
   it("takes things from their place into the middle", () => {

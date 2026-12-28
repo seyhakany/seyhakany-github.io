@@ -105,7 +105,7 @@ export function insidePolygon(x: number, y: number, points: readonly Point[]) {
 
 /**
  * Fills layered shapes with as many tiles as are available. Later shapes sit on top
- * of earlier ones, and a shape with no depth cuts a hole. Coordinates are in the logo's own units, with y pointing down.
+ * of earlier ones, and a shape with no depth cuts a vortex. Coordinates are in the logo's own units, with y pointing down.
  */
 export function fillShapes(shapes: Shape[], width: number, height: number) {
   const collect = (cell: number) => {

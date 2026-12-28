@@ -100,8 +100,8 @@ body > * {
   opacity: 0;
 }
 
-/* The page is on its way through the black hole. */
-[data-hole] main {
+/* The page is on its way through the vortex. */
+[data-vortex] main {
   pointer-events: none;
 }
 

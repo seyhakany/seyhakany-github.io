@@ -9,7 +9,7 @@ import { FrameRateGuard } from "./quality/FrameRateGuard";
 import { detectTier, lowerTier, qualitySettings, type QualityTier } from "./quality/tiers";
 import { createRuntime, type Runtime, type SceneInputs } from "./runtime";
 import { Backdrop } from "./scene/Backdrop";
-import { BlackHole } from "./scene/BlackHole";
+import { Swirl } from "./scene/Swirl";
 import { Bloom } from "./scene/Bloom";
 import { Director } from "./scene/Director";
 import { Lighting } from "./scene/Lighting";
@@ -94,7 +94,7 @@ export default function SceneCanvas({ stage, theme, reducedMotion, onReady, onLo
         <Playthings runtime={runtime} still={still} labelRef={labelRef} />
         <Particles runtime={runtime} theme={theme} count={quality.particles} />
         {quality.bloom && <Bloom enabled={theme === "dark"} />}
-        <BlackHole runtime={runtime} still={still} draws={!quality.bloom} />
+        <Swirl runtime={runtime} still={still} draws={!quality.bloom} />
         {!still && !covered && <FrameRateGuard onStruggling={reduceQuality} onHopeless={stopMovement} />}
         <SceneEvents runtime={runtime} theme={theme} onReady={onReady} onLost={onLost} />
       </Canvas>
