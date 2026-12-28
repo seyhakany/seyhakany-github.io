@@ -10,7 +10,8 @@ const display = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--font-
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(`${site.url}/`),
+  // Next.js adds the base path to the social image itself.
+  metadataBase: new URL(new URL(site.url).origin),
   title: { default: site.title, template: `%s | ${person.name}` },
   description: site.description,
   authors: [{ name: person.name, url: site.url }],

@@ -43,7 +43,7 @@ const grounds = {
 const colors = [
   { name: "Midnight", hex: "#070A20", rgb: "7 10 32", use: "Ground", share: 6, light: true },
   { name: "Electric purple", hex: "#7038F5", rgb: "112 56 245", use: "Actions and accents", share: 3, light: true },
-  { name: "Vibrant blue", hex: "#2F6BFF", rgb: "47 107 255", use: "Gradient middle", share: 2, light: true },
+  { name: "Vibrant blue", hex: "#2F6BFF", rgb: "47 107 255", use: "Gradient middle", share: 2 },
   { name: "Cyan", hex: "#22D3EE", rgb: "34 211 238", use: "Gradient end and orbit node", share: 1.4 },
   { name: "Metallic silver", hex: "#C6CCDA", rgb: "198 204 218", use: "Orbit and quiet text", share: 1.8 },
   { name: "White", hex: "#FFFFFF", rgb: "255 255 255", use: "Text on midnight", share: 1.8 },
@@ -159,7 +159,7 @@ export default function BrandPage() {
         </h2>
         <ul className={styles.palette}>
           {colors.map(({ name, hex, rgb, use, share, light }) => (
-            <li key={hex} style={{ background: hex, color: light ? "#ffffff" : "#070a20", flexGrow: share }}>
+            <li key={hex} style={{ background: hex, color: light ? "#ffffff" : "#000000", flexGrow: share }}>
               <strong>{name}</strong>
               <span>{hex}</span>
               <span>RGB {rgb}</span>

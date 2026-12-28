@@ -57,7 +57,7 @@ const tile = (scale, { radius = 0, withOrbit = false } = {}) => {
 };
 
 /* At 16px the gradient mark loses contrast, so the favicon swaps figure and
-   ground: a white mark on purple to blue (4.5:1 or better throughout). */
+   ground: a white mark on purple to blue (about 4.5:1 or better throughout). */
 const favicon =
   `<defs><linearGradient id="g" x2="512" y2="512" gradientUnits="userSpaceOnUse"><stop stop-color="${color.purple}"/><stop offset="1" stop-color="${color.blue}"/></linearGradient></defs>` +
   `<rect width="512" height="512" rx="104" fill="url(#g)"/><g transform="translate(${256 - W * 2.2} ${256 - H * 2.2}) scale(4.4)">${mark(color.white)}</g>`;
