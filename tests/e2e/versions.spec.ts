@@ -88,6 +88,28 @@ test("the switch shrinks on phones while scrolling down and returns on the way u
   }
 });
 
+test("the switch can be dragged to the other version, and dragging back changes nothing", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  const from = (await switchOf(page).getByText("Classic").boundingBox())!;
+  const to = (await switchOf(page).getByText("New").boundingBox())!;
+  const middle = (box: typeof from) => [box.x + box.width / 2, box.y + box.height / 2] as const;
+  await page.mouse.move(...middle(from));
+  await page.mouse.down();
+  await expect(switchOf(page)).toHaveAttribute("data-lifted", "true");
+  await page.mouse.move(...middle(to), { steps: 5 });
+  await expect(switchOf(page)).toHaveAttribute("data-chosen", "new");
+  await page.mouse.move(...middle(from), { steps: 5 });
+  await page.mouse.up();
+  await expect(switchOf(page)).toHaveAttribute("data-chosen", "classic");
+  await expect(switchOf(page)).not.toHaveAttribute("data-lifted");
+  await expect(page).not.toHaveURL(/\/new\/$/);
+  await page.mouse.down();
+  await page.mouse.move(...middle(to), { steps: 5 });
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/new\/$/);
+});
+
 test("the classic version works as before", async ({ page, request }) => {
   await page.goto("./");
   await expect(page.locator("#project h2")).toHaveCount(7);
