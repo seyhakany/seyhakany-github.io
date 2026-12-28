@@ -78,7 +78,7 @@ export default function SceneCanvas({ stage, theme, reducedMotion, onReady, onLo
       <Tiles runtime={runtime} theme={theme} quality={quality} />
       <ProjectScreens runtime={runtime} still={still} />
       <Particles runtime={runtime} theme={theme} count={quality.particles} />
-      {quality.bloom && theme === "dark" && <Bloom />}
+      {quality.bloom && <Bloom enabled={theme === "dark"} />}
       {!still && <FrameRateGuard onStruggling={reduceQuality} onHopeless={stopMovement} />}
       <SceneEvents runtime={runtime} theme={theme} onReady={onReady} onLost={onLost} />
     </Canvas>

@@ -68,6 +68,11 @@ body {
   transition: background-color 300ms, color 300ms;
 }
 
+/* Shading behind text reaches past the screen edges. */
+main {
+  overflow-x: clip;
+}
+
 a {
   color: inherit;
 }

@@ -12,7 +12,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
  * window buttons and the brightest highlights. Pale backgrounds would wash out, so the
  * light theme does without it.
  */
-export function Bloom() {
+export function Bloom({ enabled }: { enabled: boolean }) {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
@@ -21,15 +21,15 @@ export function Bloom() {
 
   const effect = useMemo(() => {
     const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 });
+    const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.2, 0.5, 1);
     const composer = new EffectComposer(gl, target);
-    const passes = [
-      new RenderPass(scene, camera),
-      new UnrealBloomPass(new Vector2(1, 1), 0.2, 0.5, 1),
-      new OutputPass(),
-    ];
+    const passes = [new RenderPass(scene, camera), bloom, new OutputPass()];
     for (const pass of passes) composer.addPass(pass);
     return {
       composer,
+      setBloom(on: boolean) {
+        bloom.enabled = on;
+      },
       dispose() {
         for (const pass of passes) pass.dispose();
         composer.dispose();
@@ -42,6 +42,8 @@ export function Bloom() {
     effect.composer.setPixelRatio(dpr);
     effect.composer.setSize(size.width, size.height);
   }, [effect, size, dpr]);
+
+  useEffect(() => effect.setBloom(enabled), [effect, enabled]);
 
   // A positive priority hands rendering over to the composer.
   useFrame((_, delta) => effect.composer.render(delta), 1);
