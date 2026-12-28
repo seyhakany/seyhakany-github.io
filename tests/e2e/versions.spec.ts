@@ -81,7 +81,9 @@ test("the switch shrinks on phones while scrolling down and returns on the way u
     const width = async () => Math.round((await switchOf(page).boundingBox())!.width);
     const full = await width();
     await page.evaluate(() => window.scrollTo(0, 600));
-    if (phone) await expect.poll(width).toBeLessThan(full * 0.6);
+    // Keeps scrolling, because the first movement may come before the page listens.
+    const further = () => page.evaluate(() => window.scrollBy(0, 20)).then(width);
+    if (phone) await expect.poll(further).toBeLessThan(full * 0.6);
     else expect(await width()).toBe(full);
     await page.evaluate(() => window.scrollTo(0, 400));
     await expect.poll(width).toBe(full);

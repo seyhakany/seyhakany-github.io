@@ -11,14 +11,18 @@ import {
   Vector2,
   Vector3,
   type Camera,
+  type PerspectiveCamera,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { formations } from "../formations";
 import { TILE_COUNT, createTile, type Formation, type FormationContext } from "../formations/types";
 import { createTileMaterial } from "../materials/tile";
-import { createWriting } from "../formations/writing";
+import { createWriting, type Word } from "../formations/writing";
 import { BURST_SECONDS, burstAmount } from "../animation/play";
 import { CONTACT, HOME } from "../stages";
+import { currentGreeting } from "@/components/language/greeting";
+import { greetingAt } from "../animation/greeting";
+import { isWide } from "../animation/CameraDirector";
 import { hash, lerp, smoothstep } from "../math";
 import type { Runtime, ThemeName } from "../runtime";
 
@@ -26,14 +30,11 @@ import type { Runtime, ThemeName } from "../runtime";
 const PAINT_SECONDS = 2.6;
 const brand = ["#7038f5", "#2f6bff", "#22d3ee"].map((hex) => new Color(hex));
 
-/** Seconds the new theme takes to cross the tiles, and the world distance it covers. */
-const WAVE_SECONDS = 1.3;
-const WAVE_REACH = { wall: 15, floor: 30 };
-/** The theme button's corner of the screen, in device coordinates. */
-const BUTTON = { x: 0.93, y: 0.9 };
-
 /** Share of a transition used to stagger the tiles. */
 const STAGGER = 0.55;
+
+/** Distance of a greeting from the camera, which is in front of everything else. */
+const GREETING_DISTANCE = 6.5;
 
 type Options = { clearcoat: boolean; segments: number; shadows: boolean };
 
@@ -56,17 +57,16 @@ export class TileField {
     from: { point: new Vector3(), visible: false },
     to: { point: new Vector3(), visible: false },
     ripple: { point: new Vector3(), visible: false },
-    wave: { point: new Vector3(), visible: false },
   };
   private rippleStart = -100;
-  /** The theme the tiles are leaving, and when the change began. */
-  private theme: ThemeName | null = null;
-  private oldTheme: ThemeName = "dark";
-  private waveStart = -100;
   /** Fresh paint on each tile of the first screen, from 1 down to 0, and its colour. */
   private readonly paint = new Float32Array(TILE_COUNT);
   private readonly paintColors = new Float32Array(TILE_COUNT * 3);
   private readonly brush = new Color();
+  private wordWidth = 1;
+  private readonly letter = new Vector3();
+  private readonly upright = new Quaternion();
+  private readonly tumble = new Quaternion();
   private readonly delays = Float32Array.from({ length: TILE_COUNT }, (_, i) => hash(i * 7 + 3));
   private readonly drift = Array.from({ length: TILE_COUNT }, (_, i) => ({
     x: hash(i * 3 + 11) - 0.5,
@@ -108,6 +108,16 @@ export class TileField {
     return Math.exp(-(across * across + along * along) / spread) * 0.62;
   }
 
+  /** Fits a greeting into the part of the screen that belongs to the scene. */
+  private greetingScale({ places }: Word, camera: PerspectiveCamera) {
+    const { view } = camera;
+    const wide = view ? isWide(view.fullWidth, view.fullHeight) : camera.aspect > 1.1;
+    const visible = 2 * GREETING_DISTANCE * Math.tan((camera.fov * Math.PI) / 360);
+    const half = places.reduce((most, { x, y }) => ({ x: Math.max(most.x, Math.abs(x)), y: Math.max(most.y, Math.abs(y)) }), { x: 0.5, y: 0.5 });
+    this.wordWidth = half.x * 2;
+    return Math.min((visible * camera.aspect * (wide ? 0.44 : 0.84)) / this.wordWidth, (visible * (wide ? 0.46 : 0.3)) / (half.y * 2));
+  }
+
   update(runtime: Runtime, theme: ThemeName, camera: Camera) {
     const { context, from, to, hits } = this;
     const index = Math.min(Math.floor(runtime.stage), formations.length - 2);
@@ -136,26 +146,6 @@ export class TileField {
     const age = runtime.time - this.rippleStart;
     const rippling = age < 2.2 && hits.ripple.visible;
 
-    if (theme !== this.theme) {
-      if (this.theme) {
-        this.oldTheme = this.theme;
-        this.waveStart = runtime.time;
-      }
-      this.theme = theme;
-    }
-    // Without movement there is no time for a wave, so the colours change at once.
-    const waveAge = runtime.delta > 0 ? (runtime.time - this.waveStart) / WAVE_SECONDS : 1;
-    const waving = waveAge < 1;
-    if (waving) {
-      this.project(near, BUTTON.x, BUTTON.y, camera, hits.wave);
-      // Looking down at the floor, that corner may lie above the horizon.
-      if (!hits.wave.visible || hits.wave.point.distanceTo(camera.position) > 40) {
-        hits.wave.point.set(runtime.focus.x + 7, 0, runtime.focus.z - 12);
-      }
-    }
-    const waveFront = waveAge * (WAVE_REACH[near.surface.kind] + 3);
-    const waveOnWall = near.surface.kind === "wall" ? 1 : 0;
-
     const { burst } = runtime.play;
     const burstAge = runtime.time - burst.startedAt;
     const bursting = burstAge < BURST_SECONDS && Math.abs(runtime.stage - CONTACT) < 0.6;
@@ -167,20 +157,16 @@ export class TileField {
     const shade = Math.floor(hue);
     this.brush.lerpColors(brand[shade], brand[(shade + 1) % 3], hue - shade);
 
+    const greeting = runtime.delta > 0 ? currentGreeting() : null;
+    const greetingAge = greeting ? performance.now() - greeting.startedAt : 0;
+    const letterScale = greeting ? this.greetingScale(greeting.word, camera as PerspectiveCamera) : 0;
+
     const colors = this.mesh.instanceColor!.array;
     const glows = this.glow.array;
 
     for (let i = 0; i < TILE_COUNT; i += 1) {
       const delay = this.delays[i] * STAGGER;
       const t = same ? 0 : smoothstep(delay, delay + 1 - STAGGER, progress);
-      let ring = 0;
-      if (waving) {
-        start.sample(i, context, from);
-        const { point } = hits.wave;
-        const far = Math.hypot(from.x - point.x, (from.y - point.y) * waveOnWall, (from.z - point.z) * (1 - waveOnWall));
-        context.theme = waveFront > far ? theme : this.oldTheme;
-        ring = Math.exp(-(((waveFront - far) / 1.1) ** 2));
-      }
       start.sample(i, context, from);
       let { x, y, z, turn, width, height, depth, r, g, b, glow } = from;
       let wall = start.surface.kind === "wall" ? 1 : 0;
@@ -243,14 +229,6 @@ export class TileField {
         glow += cover * 0.35;
         lift *= lerp(-0.75, 1, t);
       }
-      if (ring > 0.01) {
-        const tint = brand[i % 3];
-        r = lerp(r, tint.r, ring * 0.8);
-        g = lerp(g, tint.g, ring * 0.8);
-        b = lerp(b, tint.b, ring * 0.8);
-        glow += ring * 0.5;
-        lift += ring * 0.75;
-      }
       if (rippling) {
         const point = hits.ripple.point;
         const far = Math.hypot(x - point.x, (y - point.y) * wall, (z - point.z) * (1 - wall));
@@ -261,6 +239,31 @@ export class TileField {
       this.euler.set(drift.spin * flight, turn + drift.spin * 0.6 * flight, 0);
       this.rotation.setFromEuler(this.euler);
       this.scale.set(width, height, depth);
+      const up = greeting ? greetingAt(greetingAge, i) : 0;
+      if (greeting && up > 0) {
+        const spot = greeting.word.places[i];
+        const wave = Math.sin(greetingAge * 0.006 - (spot?.x ?? 0) * 0.9);
+        // Tiles the word has no use for circle around it as small sparks.
+        const orbit = i * 2.4 + greetingAge * 0.0012;
+        const far = this.wordWidth * (0.5 + this.delays[i] * 0.14);
+        this.letter
+          .set(spot ? spot.x : Math.cos(orbit) * far, spot ? spot.y : Math.sin(orbit) * far * 0.42, spot ? wave * 0.35 : Math.sin(orbit) * 1.5)
+          .multiplyScalar(letterScale);
+        this.letter.z -= GREETING_DISTANCE;
+        this.letter.applyMatrix4(camera.matrixWorld);
+        this.position.lerp(this.letter, up);
+        this.position.y += Math.sin(Math.PI * up) * 0.8;
+        this.euler.set(drift.spin * (1 - up) * 1.6, (1 - up) * drift.spin * 2, 0);
+        this.upright.copy(camera.quaternion).multiply(this.tumble.setFromEuler(this.euler));
+        this.rotation.slerp(this.upright, up);
+        const side = letterScale * (spot ? greeting.word.size : 0.07);
+        this.scale.lerp(this.letter.set(side, side, spot ? letterScale * 0.5 : side), up);
+        const tint = spot?.color ?? brand[i % 3];
+        r = lerp(r, tint.r, up);
+        g = lerp(g, tint.g, up);
+        b = lerp(b, tint.b, up);
+        glow = lerp(glow, 0.2 + Math.max(0, wave) * 0.25, up);
+      }
       this.matrix.compose(this.position, this.rotation, this.scale);
       this.mesh.setMatrixAt(i, this.matrix);
 

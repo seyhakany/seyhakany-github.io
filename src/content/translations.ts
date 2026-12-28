@@ -59,6 +59,9 @@ const english = {
     nameLabel: "Write your name with the tiles",
     namePlaceholder: "Your name",
     shake: "Shake off the snow",
+    shakeNow: "Now shake your phone",
+    shakeOff: "Motion is off. Tap the snow instead.",
+    hello: "Hello",
   },
 };
 
@@ -174,6 +177,9 @@ const khmer: Content = {
     nameLabel: "សរសេរឈ្មោះអ្នកដោយប្រើដុំ 3D",
     namePlaceholder: "ឈ្មោះរបស់អ្នក",
     shake: "រលាស់ព្រិលចេញ",
+    shakeNow: "ឥឡូវសូមអង្រួនទូរស័ព្ទរបស់អ្នក",
+    shakeOff: "ចលនាត្រូវបានបិទ។ សូមចុចលើព្រិលជំនួសវិញ។",
+    hello: "សួស្តី",
   },
 };
 

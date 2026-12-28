@@ -43,6 +43,7 @@ export class CameraDirector {
     runtime.stage = Math.round(stage);
     runtime.intro = 1;
     runtime.time = 0;
+    runtime.delta = 0;
     runtime.pointer.strength = 0;
     settlePlay(runtime.play);
     runtime.writing.next = this.word;

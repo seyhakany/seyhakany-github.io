@@ -100,37 +100,9 @@ body > * {
   opacity: 0;
 }
 
-/* A change of language turns each line over like a tile, one after another. */
-[data-flip] main :is(h1, h2, h3, p, li, label),
-[data-flip] header li a > span:last-child,
-[data-flip] main :is(a, button):not(p *, li *) {
-  animation: flip-out 240ms ease-in both;
-}
-
-[data-flip="in"] main :is(h1, h2, h3, p, li, label),
-[data-flip="in"] header li a > span:last-child,
-[data-flip="in"] main :is(a, button):not(p *, li *) {
-  animation: flip-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-[data-flip] main li:nth-child(2n) {
-  animation-delay: 50ms;
-}
-
-[data-flip] main li:nth-child(3n) {
-  animation-delay: 100ms;
-}
-
-@keyframes flip-out {
-  to {
-    rotate: x 90deg;
-  }
-}
-
-@keyframes flip-in {
-  from {
-    rotate: x -90deg;
-  }
+/* The page is on its way through the black hole. */
+[data-hole] main {
+  pointer-events: none;
 }
 
 :focus-visible {

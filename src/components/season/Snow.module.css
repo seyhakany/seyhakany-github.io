@@ -44,3 +44,27 @@
 :global([data-still]) .button {
   display: none;
 }
+
+.hint {
+  position: fixed;
+  right: clamp(0.75rem, 2vw, 1.25rem);
+  bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.6rem);
+  z-index: 30;
+  max-width: 15rem;
+  margin: 0;
+  pointer-events: none;
+}
+
+.hint span {
+  display: block;
+  padding: 0.6rem 1rem;
+  border-radius: 1.25rem;
+  background: var(--glass-solid);
+  box-shadow:
+    inset 1px 1px 0.5px var(--glass-edge),
+    0 0.5rem 1.75rem -0.5rem rgb(2 4 20 / 0.5);
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
