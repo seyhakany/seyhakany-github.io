@@ -54,12 +54,22 @@ function LanguageToggle() {
     <motion.button
       type="button"
       className={`${styles.toggle} ${styles.language}`}
-      onClick={toggleLanguage}
+      onClick={(event) => toggleLanguage(event.currentTarget)}
       whileTap={{ scale: 0.9 }}
       lang={other}
       aria-label={text.otherLanguage}
     >
-      <span>{text.otherLanguageShort}</span>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={other}
+          initial={{ rotateY: -180, scale: 0.4, opacity: 0 }}
+          animate={{ rotateY: 0, scale: 1, opacity: 1 }}
+          exit={{ rotateY: 180, scale: 0.4, opacity: 0 }}
+          transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
+        >
+          {text.otherLanguageShort}
+        </motion.span>
+      </AnimatePresence>
     </motion.button>
   );
 }

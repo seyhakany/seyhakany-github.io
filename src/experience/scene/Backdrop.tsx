@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useState } from "react";
 import { type Camera, Color, Fog, Mesh, SphereGeometry } from "three";
 import { createBackdropMaterial } from "../materials/backdrop";
+import { currentHole } from "@/components/theme/blackHole";
 import { damp } from "../math";
 import { sampleBackdrop } from "../palette";
 import type { Runtime, ThemeName } from "../runtime";
@@ -25,8 +26,8 @@ class BackdropSphere {
     this.mesh.position.copy(camera.position);
     // The subject is always straight ahead, so the light pools behind it.
     camera.getWorldDirection(this.mesh.material.uniforms.uForward.value);
-    // Ease between themes; otherwise colours follow the scroll position exactly.
-    if (this.theme !== null && this.theme !== theme && !still) this.blend = 0;
+    // Ease between themes, unless the change is hidden inside the black hole.
+    if (this.theme !== null && this.theme !== theme && !still && !currentHole()) this.blend = 0;
     this.theme = theme;
     this.blend = still ? 1 : damp(this.blend, 1, 3, runtime.delta);
     if (this.blend > 0.995) this.blend = 1;

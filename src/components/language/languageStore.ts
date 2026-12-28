@@ -2,10 +2,10 @@
 import { useSyncExternalStore } from "react";
 import { keepInPlace } from "@/components/keepInPlace";
 import { content, type Language } from "@/content/translations";
+import { currentHole } from "@/components/theme/blackHole";
+import { greet } from "./greeting";
 import { LANGUAGE_KEY } from "./languageScript";
-
-/** How long the text takes to turn its edge towards the visitor. Matches the CSS. */
-const HALF_TURN = 240;
+import { turnText } from "./turnText";
 
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
@@ -27,21 +27,21 @@ function change(next: Language) {
   requestAnimationFrame(restore);
 }
 
-/** Turns the text over like tiles, with the other language on the back. */
-export function toggleLanguage() {
-  const root = document.documentElement;
-  if (root.dataset.flip) return;
+let turning = false;
+
+/** Turns the text over in a wave from the button, while the tiles greet the visitor in the new language. */
+export function toggleLanguage(button: Element) {
+  if (turning || currentHole()) return;
   const next = current() === "en" ? "km" : "en";
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     change(next);
     return;
   }
-  root.dataset.flip = "out";
-  window.setTimeout(() => {
-    change(next);
-    root.dataset.flip = "in";
-    window.setTimeout(() => delete root.dataset.flip, HALF_TURN * 2);
-  }, HALF_TURN);
+  turning = true;
+  void greet(content[next].text.hello);
+  turnText(button.getBoundingClientRect(), () => change(next), () => {
+    turning = false;
+  });
 }
 
 export const useLanguage = () => useSyncExternalStore(subscribe, current, () => "en" as const);

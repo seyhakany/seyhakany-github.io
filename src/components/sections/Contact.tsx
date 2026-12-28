@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { useContent } from "@/components/language/languageStore";
 import { NameWriter } from "@/components/writing/NameWriter";
@@ -11,7 +12,12 @@ import { resumeHref } from "@/content/site";
 import { CONTACT } from "@/experience/stages";
 import styles from "./sections.module.css";
 
+const neverChanges = () => () => undefined;
+/** Left out of the built page, which may be read in a later year than it was made. */
+const useYear = () => useSyncExternalStore(neverChanges, () => String(new Date().getFullYear()), () => "");
+
 export function Contact() {
+  const year = useYear();
   const { text } = useContent();
   return (
     <section
@@ -45,7 +51,7 @@ export function Contact() {
       <footer className={styles.footer}>
         <BrandMark className={styles.footerMark} />
         <span>
-          © {new Date().getFullYear()} {person.name}
+          © {year} {person.name}
         </span>
         <Link href="/identity">{text.guidelines}</Link>
       </footer>

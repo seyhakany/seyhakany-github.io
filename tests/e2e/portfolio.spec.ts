@@ -162,7 +162,8 @@ test("a shared project link opens that project, and leads to the next one", asyn
   const next = page.getByRole("dialog", { name: "KhmerCare" });
   await expect(next).toBeVisible();
   await next.getByRole("button", { name: "Close project" }).click();
-  await expect(next).toBeHidden();
+  // The scene draws for the first time here, which takes a while in software.
+  await expect(next).toBeHidden({ timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "KhmerCare" })).toBeInViewport();
   await expect(page).toHaveURL(/\/new\/$/);
   expect(problems).toEqual([]);
@@ -178,35 +179,82 @@ test("the page can be read in Khmer, also on the next visit", async ({ page }) =
   await expect(page.locator("html")).toHaveAttribute("lang", "km");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  // The first screen fades in, and half-faded text has too little contrast.
+  await expect(page.getByRole("link", { name: "មើលប្រវត្តិរូប" }).locator("..")).toHaveCSS("opacity", "1");
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
   await page.getByRole("button", { name: "EN, switch to English" }).click();
   await expect(page.getByRole("heading", { name: "About me" })).toBeAttached();
 });
 
-test("snow settles in winter and is shaken off", async ({ page }) => {
-  // Without WebGL the snow is the only thing that moves, so slow machines can test it.
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
-      return kind.startsWith("webgl") ? null : Reflect.apply(original, this, [kind, ...rest]);
-    } as typeof original;
+/** How much of the space just above the menu is covered with snow, from 0 to 1. */
+const snowDepth = (page: Page) =>
+  page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>("canvas[class*=snow]")!;
+    const box = document.querySelector("header [data-snow]")!.getBoundingClientRect();
+    const scale = canvas.width / window.innerWidth;
+    const strip = canvas.getContext("2d")!.getImageData((box.left + 40) * scale, (box.top - 4) * scale, 120 * scale, 4 * scale);
+    return strip.data.filter((value, index) => index % 4 === 3 && value > 200).length / (strip.data.length / 4);
   });
-  await page.clock.setSystemTime(new Date(2027, 0, 10));
-  await page.goto("./new/");
-  const button = page.getByRole("button", { name: "Shake off the snow" });
-  await expect(button).toBeVisible();
-  const depth = () =>
-    page.evaluate(() => {
-      const canvas = document.querySelector<HTMLCanvasElement>("canvas[class*=snow]")!;
-      const box = document.querySelector("header [data-snow]")!.getBoundingClientRect();
-      const scale = canvas.width / window.innerWidth;
-      const strip = canvas.getContext("2d")!.getImageData((box.left + 40) * scale, (box.top - 4) * scale, 120 * scale, 4 * scale);
-      return strip.data.filter((value, index) => index % 4 === 3 && value > 200).length / (strip.data.length / 4);
+
+for (const way of ["button", "iPhone"]) {
+  test(`snow settles in winter and is shaken off with the ${way}`, async ({ page }) => {
+    // Without WebGL the snow is the only thing that moves, so slow machines can test it.
+    await page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+        return kind.startsWith("webgl") ? null : Reflect.apply(original, this, [kind, ...rest]);
+      } as typeof original;
     });
-  await expect.poll(depth, { timeout: 40_000 }).toBeGreaterThan(0.6);
-  await button.click();
-  await expect.poll(depth).toBeLessThan(0.3);
+    if (way === "iPhone") {
+      // Like Safari there: it refuses until it is asked in answer to a tap.
+      await page.addInitScript(() => {
+        const ask = () => (navigator.userActivation.isActive ? Promise.resolve("granted") : Promise.reject(new Error("needs a tap")));
+        Object.assign(window.DeviceMotionEvent ?? (window.DeviceMotionEvent = class extends Event {} as never), { requestPermission: ask });
+      });
+    }
+    const problems = watchProblems(page);
+    await page.clock.setSystemTime(new Date(2027, 0, 10));
+    await page.goto("./new/");
+    const button = page.getByRole("button", { name: "Shake off the snow" });
+    await expect(button).toBeVisible();
+    if (way === "iPhone") {
+      await button.click();
+      await expect(page.getByText("Now shake your phone")).toBeVisible();
+    }
+    await expect.poll(() => snowDepth(page), { timeout: 40_000 }).toBeGreaterThan(0.6);
+    if (way === "button") await button.click();
+    else {
+      await page.evaluate(async () => {
+        const start = performance.now();
+        for (let ms = 0; ms < 1200; ms = performance.now() - start) {
+          const force = { x: Math.sin(ms * 0.022) * 16, y: -9.8, z: 0 };
+          window.dispatchEvent(Object.assign(new Event("devicemotion"), { accelerationIncludingGravity: force }));
+          await new Promise((next) => setTimeout(next, 16));
+        }
+      });
+    }
+    await expect.poll(() => snowDepth(page)).toBeLessThan(0.3);
+    // The page is read in a later year than it was built.
+    expect(problems).toEqual([]);
+  });
+}
+
+test("the page comes back whole after the black hole and after a change of language", async ({ page }) => {
+  const problems = watchProblems(page);
+  await page.goto("./new/");
+  await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
+  const title = page.getByRole("heading", { level: 1 });
+  const place = await title.boundingBox();
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).not.toHaveAttribute("data-hole");
+  await expect.poll(() => title.boundingBox()).toEqual(place);
+  await page.locator("header button[lang=km]").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "km");
+  await expect(page.getByRole("link", { name: "មើលប្រវត្តិរូប" })).toBeVisible();
+  await expect(page.locator("header button[lang=en]")).toBeVisible();
+  expect(problems).toEqual([]);
 });
 
 test("there is no snow in summer or with reduced motion", async ({ page }) => {

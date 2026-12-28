@@ -9,13 +9,32 @@ describe("season", () => {
 });
 
 describe("shaking a phone", () => {
-  it("answers a real shake but not a bump or a walk", () => {
+  /** Readings 60 times a second, as phones send them, from `start` for `length` milliseconds. */
+  const play = (feel: ReturnType<typeof createShakeDetector>, start: number, length: number, side: (seconds: number) => number) => {
+    for (let ms = 0; ms < length; ms += 1000 / 60) feel(side(ms / 1000), -9.8, 0.4, start + ms);
+  };
+  const swing = (strength: number, perSecond: number) => (s: number) => Math.sin(s * perSecond * Math.PI * 2) * strength;
+
+  it("answers a shake of the hand, gentle or strong", () => {
+    for (const [strength, perSecond] of [[12, 3], [18, 4], [30, 6]]) {
+      const onShake = vi.fn();
+      const feel = createShakeDetector(onShake);
+      play(feel, 0, 1000, () => 0);
+      play(feel, 1000, 1200, swing(strength, perSecond));
+      expect(onShake).toHaveBeenCalled();
+    }
+  });
+
+  it("ignores walking, a bump and turning the phone on its side", () => {
     const onShake = vi.fn();
     const feel = createShakeDetector(onShake);
-    for (let i = 0; i < 40; i += 1) feel(Math.sin(i) * 3, 9.8, 0, i * 60);
-    feel(25, 9.8, 0, 3000);
+    play(feel, 0, 4000, swing(4, 2));
+    play(feel, 4000, 80, () => 25);
+    play(feel, 4080, 2000, () => 0);
+    for (let ms = 0; ms < 3000; ms += 1000 / 60) {
+      const angle = Math.min(1, ms / 300) * (Math.PI / 2);
+      feel(Math.sin(angle) * 9.8, -Math.cos(angle) * 9.8, 0, 7000 + ms);
+    }
     expect(onShake).not.toHaveBeenCalled();
-    for (let i = 0; i < 6; i += 1) feel(i % 2 ? 18 : -18, 9.8, 0, 6000 + i * 100);
-    expect(onShake).toHaveBeenCalled();
   });
 });

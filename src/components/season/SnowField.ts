@@ -1,3 +1,4 @@
+import type { Hole } from "@/components/theme/blackHole";
 import { clamp, hash, smoothstep } from "@/experience/math";
 
 /** Width of one column of settled snow, in pixels. */
@@ -18,6 +19,8 @@ export class SnowField {
   private width = 0;
   private height = 0;
   private time = 0;
+  /** Speed the falling snow still has from a shake, in pixels per second. */
+  private wind = 0;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -132,9 +135,33 @@ export class SnowField {
     return shaken;
   }
 
-  update(delta: number, light: boolean) {
+  /** Blows the falling snow about, so a shake shows even before any has settled. */
+  gust() {
+    this.wind = 900;
+  }
+
+  /** Draws the snow in the air around the black hole and into it. */
+  private fallIn({ centre, spin }: Hole, delta: number) {
+    this.shake();
+    for (const flake of this.flakes) {
+      const dx = centre.x - flake.x;
+      const dy = centre.y - flake.y;
+      const far = Math.hypot(dx, dy);
+      if (far < 26) {
+        Object.assign(flake, this.flake(-5));
+        continue;
+      }
+      const speed = (90000 / (far + 90) + 160) * delta;
+      flake.x += ((dx + dy * spin * 1.1) / far) * speed;
+      flake.y += ((dy - dx * spin * 1.1) / far) * speed;
+    }
+  }
+
+  update(delta: number, light: boolean, hole: Hole | null) {
     this.time += delta;
     this.measure();
+    if (hole) this.fallIn(hole, delta);
+    this.wind *= Math.exp(-delta * 3.2);
     const piles = Array.from(this.piles.values()).filter(this.visible);
 
     for (const pile of piles) {
@@ -148,7 +175,12 @@ export class SnowField {
       const before = flake.y;
       flake.y += flake.speed * delta;
       flake.x += Math.sin(this.time * 0.9 + flake.phase) * flake.sway * delta;
-      const landed = piles.find(({ box }) => flake.x > box.left && flake.x < box.right && before <= box.top && flake.y > box.top);
+      if (this.wind > 5) {
+        flake.x += Math.sin(this.time * 17 + flake.phase * 3) * this.wind * delta;
+        flake.y += Math.cos(this.time * 14 + flake.phase * 5) * this.wind * 0.7 * delta;
+      }
+      // Whirling snow does not settle, or it would cover again what was just shaken clean.
+      const landed = this.wind < 40 && piles.find(({ box }) => flake.x > box.left && flake.x < box.right && before <= box.top && flake.y > box.top);
       if (landed) {
         const column = Math.floor((flake.x - landed.box.left) / COLUMN);
         for (const [offset, share] of [[-1, 0.5], [0, 1], [1, 0.5]]) {
