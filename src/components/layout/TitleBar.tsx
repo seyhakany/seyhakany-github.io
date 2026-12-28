@@ -1,6 +1,7 @@
 "use client";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import { useState } from "react";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { useStage } from "@/components/StageProvider";
 import { useTheme } from "@/components/ThemeProvider";
 import { Glass } from "@/components/ui/Glass";
@@ -32,10 +33,15 @@ export function TitleBar() {
       data-reveal
     >
       <Glass radius={26} bezel={14}>
-        <nav aria-label="Main">
+        <nav aria-label="Main" className={styles.nav}>
+          <a href="#home" className={styles.brand} aria-label="Seyhakany Chheng, back to top">
+            <span data-brand-home>
+              <BrandMark />
+            </span>
+          </a>
           <ul className={styles.list}>
             {navigation.map(({ id, label, color }) => (
-              <li key={id}>
+              <li key={id} data-section={id}>
                 <a
                   href={`#${id}`}
                   className={styles.link}

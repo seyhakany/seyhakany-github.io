@@ -6,10 +6,10 @@ import { TILE_COUNT, type Formation, type Tile } from "./types";
 type Point = readonly [number, number];
 type Shape = { points: Point[]; color: Color; depth: number };
 
-const sway = (time: number) => Math.sin(time * 0.35) * 0.32;
+export const sway = (time: number) => Math.sin(time * 0.35) * 0.32;
 
 /** Turns a tile around the vertical axis of the studio. */
-function place(out: Tile, x: number, y: number, z: number, angle: number) {
+export function place(out: Tile, x: number, y: number, z: number, angle: number) {
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
   out.x = x * cos + z * sin;
@@ -27,7 +27,7 @@ function paint(out: Tile, color: Color, glow = 0) {
 
 /** Tiles that a logo does not need circle it on a tilted orbit. */
 const restColor = new Color("#c6ccda");
-function rest(index: number, time: number, out: Tile) {
+export function rest(index: number, time: number, out: Tile) {
   const angle = hash(index) * Math.PI * 2 + time * 0.18;
   const radius = 4.5 + hash(index + 9000) * 0.5;
   place(out, Math.cos(angle) * radius, Math.cos(angle + 0.6) * 1.3, Math.sin(angle) * radius, 0);

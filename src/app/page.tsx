@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Providers } from "@/components/Providers";
+import { BrandIntro } from "@/components/brand/BrandIntro";
 import { TitleBar } from "@/components/layout/TitleBar";
 import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
     description: site.description,
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: site.title,
     description: site.description,
   },
@@ -54,6 +55,7 @@ export default function Home() {
         <About />
         <Contact />
       </main>
+      <BrandIntro />
       <script
         type="application/ld+json"
         // Built only from constants in this repository; "<" is escaped so it cannot close the tag.

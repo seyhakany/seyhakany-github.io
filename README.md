@@ -1,8 +1,8 @@
 # Seyhakany Chheng's portfolio
 
 A single static page with a scroll-driven 3D scene. 600 tiles form a browser window, then
-re-form for each section: a floor for the projects, four steps for the career, and a logo for
-each framework.
+re-form for each section: a floor for the projects, four steps for the career, a logo for
+each framework, and finally the SK mark.
 
 Built with Next.js (static export), React, Three.js through React Three Fiber, and Motion.
 
@@ -44,6 +44,18 @@ installed Chromium instead.
 | `src/experience/scene` | Scene parts, each with its own cleanup |
 
 To add a project, add it to `src/content/portfolio.ts`. The page, camera and scene follow.
+
+## Brand
+
+The SK mark is 21 points in `src/components/brand/geometry.json`. Every logo file, icon and 3D
+model comes from them, so change the points and run `yarn brand` (Node.js 22.18 or later) to
+rebuild `public/brand`, icons included. The renders in `public/brand/images` and
+`src/app/opengraph-image.png` are made separately and need replacing by hand.
+
+- `BrandMark` is the flat logo, and the one to use by default.
+- `BrandLogo3D` is the animated logo. It loads Three.js on demand and falls back to `BrandMark`.
+- `BrandIntro` is the loading animation, shown once per session and never with reduced motion.
+- `/identity/` is the guidelines page, with downloads.
 
 ## Deployment
 

@@ -7,6 +7,8 @@ const basePath = process.env.PAGES_BASE_PATH ?? "";
 const nextConfig: NextConfig = {
   output: "export",
   basePath,
+  // Writes /identity/index.html, which GitHub Pages serves with or without the slash.
+  trailingSlash: true,
   poweredByHeader: false,
   reactStrictMode: true,
   // Static hosting has no image optimisation server.
