@@ -4,6 +4,7 @@ import { useState } from "react";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { useStage } from "@/components/StageProvider";
 import { useTheme } from "@/components/ThemeProvider";
+import { Glass } from "@/components/ui/Glass";
 import { navigation, type NavigationId } from "@/content/site";
 import { ABOUT, CONTACT, FIRST_PROJECT } from "@/experience/stages";
 import styles from "./TitleBar.module.css";
@@ -15,7 +16,7 @@ function sectionAt(stage: number): NavigationId {
   return "contact";
 }
 
-/** The page's own window bar: its coloured dots are the navigation. */
+/** Floating glass navigation. Its coloured dots echo the window buttons in the scene. */
 export function TitleBar() {
   const stage = useStage();
   const [active, setActive] = useState<NavigationId>("home");
@@ -26,40 +27,44 @@ export function TitleBar() {
   return (
     <motion.header
       className={styles.bar}
-      initial={{ y: "-100%" }}
+      initial={{ y: "-120%" }}
       animate={{ y: 0 }}
       transition={{ duration: 0.6, delay: 0.15, ease: [0.2, 0.8, 0.2, 1] }}
       data-reveal
     >
-      <nav aria-label="Main" className={styles.nav}>
-        <a href="#home" className={styles.brand} aria-label="Seyhakany Chheng, back to top">
-          <span data-brand-home>
-            <BrandMark />
-          </span>
-        </a>
-        <ul className={styles.list}>
-          {navigation.map(({ id, label, color }) => (
-            <li key={id} data-section={id}>
-              <a
-                href={`#${id}`}
-                className={styles.link}
-                aria-current={active === id ? "true" : undefined}
-              >
-                {active === id && (
-                  <motion.span
-                    layoutId="active-section"
-                    className={styles.indicator}
-                    transition={{ type: "spring", stiffness: 380, damping: 34 }}
-                  />
-                )}
-                <span className={styles.dot} style={{ background: color }} />
-                <span className={styles.label}>{label}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <ThemeToggle />
+      <Glass radius={26} bezel={14}>
+        <nav aria-label="Main" className={styles.nav}>
+          <a href="#home" className={styles.brand} aria-label="Seyhakany Chheng, back to top">
+            <span data-brand-home>
+              <BrandMark />
+            </span>
+          </a>
+          <ul className={styles.list}>
+            {navigation.map(({ id, label, color }) => (
+              <li key={id} data-section={id}>
+                <a
+                  href={`#${id}`}
+                  className={styles.link}
+                  aria-current={active === id ? "true" : undefined}
+                >
+                  {active === id && (
+                    <motion.span
+                      layoutId="active-section"
+                      className={styles.indicator}
+                      transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                    />
+                  )}
+                  <span className={styles.dot} style={{ background: color }} />
+                  <span className={styles.label}>{label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </Glass>
+      <Glass radius={26} bezel={14}>
+        <ThemeToggle />
+      </Glass>
       <motion.div className={styles.progress} style={{ scaleX: progress }} aria-hidden />
     </motion.header>
   );

@@ -62,9 +62,9 @@ test("falls back when the graphics context is lost", async ({ page }) => {
 
 test("draws only when needed for people who prefer reduced motion", async ({ page }) => {
   await page.addInitScript(() => {
-    const draw = WebGL2RenderingContext.prototype.drawElementsInstanced;
+    const draw = WebGL2RenderingContext.prototype.drawArraysInstanced;
     Object.assign(window, { draws: 0 });
-    WebGL2RenderingContext.prototype.drawElementsInstanced = function (...args) {
+    WebGL2RenderingContext.prototype.drawArraysInstanced = function (...args) {
       (window as unknown as { draws: number }).draws += 1;
       return draw.apply(this, args);
     };

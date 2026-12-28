@@ -48,12 +48,23 @@ export default function SceneCanvas({ stage, theme, reducedMotion, onReady, onLo
   const [runtime] = useState(() => createRuntime(STAGE_COUNT));
   const [tier, setTier] = useState<QualityTier>(detectTier);
   const quality = qualitySettings[tier];
+  const [tooSlow, setTooSlow] = useState(false);
   const reduceQuality = useCallback(() => setTier((current) => lowerTier(current) ?? current), []);
+  const stopMovement = useCallback(() => {
+    setTier("low");
+    setTooSlow(true);
+  }, []);
+  // Without movement the scene shows one still picture per section, drawn on demand.
+  const still = reducedMotion || tooSlow;
+
+  useEffect(() => {
+    document.documentElement.dataset.quality = tier;
+  }, [tier]);
 
   return (
     <Canvas
       aria-hidden
-      frameloop={reducedMotion ? "demand" : "always"}
+      frameloop={still ? "demand" : "always"}
       dpr={[1, quality.maxPixelRatio]}
       shadows={{ enabled: quality.shadowMapSize > 0, type: PCFShadowMap }}
       gl={{ antialias: tier !== "low", powerPreference: "high-performance", toneMapping: NeutralToneMapping }}
@@ -61,14 +72,14 @@ export default function SceneCanvas({ stage, theme, reducedMotion, onReady, onLo
       eventSource={document.documentElement}
       eventPrefix="client"
     >
-      <Director runtime={runtime} stage={stage} reducedMotion={reducedMotion} />
-      <Backdrop runtime={runtime} theme={theme} still={reducedMotion} />
+      <Director runtime={runtime} stage={stage} reducedMotion={still} />
+      <Backdrop runtime={runtime} theme={theme} still={still} />
       <Lighting runtime={runtime} theme={theme} shadowMapSize={quality.shadowMapSize} />
       <Tiles runtime={runtime} theme={theme} quality={quality} />
-      <ProjectScreens runtime={runtime} still={reducedMotion} />
+      <ProjectScreens runtime={runtime} still={still} />
       <Particles runtime={runtime} theme={theme} count={quality.particles} />
-      {quality.bloom && <Bloom />}
-      {!reducedMotion && <FrameRateGuard onStruggling={reduceQuality} />}
+      {quality.bloom && theme === "dark" && <Bloom />}
+      {!still && <FrameRateGuard onStruggling={reduceQuality} onHopeless={stopMovement} />}
       <SceneEvents runtime={runtime} theme={theme} onReady={onReady} onLost={onLost} />
     </Canvas>
   );

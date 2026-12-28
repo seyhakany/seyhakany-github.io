@@ -64,6 +64,7 @@
 
 .split {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(2.5rem, 6vw, 6rem);
   align-items: center;
 }
@@ -273,7 +274,7 @@
 .sizes {
   display: flex;
   align-items: flex-end;
-  gap: 2rem;
+  gap: clamp(1rem, 5vw, 2rem);
 }
 
 .sizes svg {
@@ -445,6 +446,10 @@
 
   .uses {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .uses .full {
+    grid-column: 1 / -1;
   }
 
   .files {

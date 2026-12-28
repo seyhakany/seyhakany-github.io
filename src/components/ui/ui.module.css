@@ -17,11 +17,14 @@
 
 .action,
 .primaryAction {
+  box-shadow:
+    inset 1px 1px 0.5px var(--glass-edge),
+    inset -1px -1px 0.5px var(--glass-echo);
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  padding: 0.5rem 1.15rem;
-  border-radius: 0.5rem;
+  padding: 0.5rem 1.35rem;
+  border-radius: 1.4rem;
   font-weight: 600;
   text-decoration: none;
   transition: background-color 180ms, color 180ms;
@@ -30,6 +33,8 @@
 .action {
   background: var(--surface);
   color: var(--text);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
 }
 
 .action:hover {

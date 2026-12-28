@@ -2,6 +2,7 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
 import { useRef } from "react";
+import { Glass } from "@/components/ui/Glass";
 import { MaskedText, Reveal } from "@/components/ui/Reveal";
 import { education, experience, person, skills } from "@/content/portfolio";
 import { ABOUT, FIRST_SKILL } from "@/experience/stages";
@@ -12,24 +13,28 @@ export function About() {
   return (
     <section id="about" aria-labelledby="about-title">
       <div className={styles.panel} data-stage={ABOUT} data-side="left">
-        <div className={styles.text} data-text>
-          <div className={styles.introduction}>
-            <Portrait />
-            <h2 id="about-title" className={styles.sectionTitle}>
-              <MaskedText text="About me" />
-            </h2>
-          </div>
-          <Reveal>
-            <p>{person.summary}</p>
-          </Reveal>
-          <Career />
-          <Reveal>
-            <h3 className={styles.minorTitle}>Education</h3>
-            <p>
-              {education.degree}, {education.school}
-              <span className={styles.period}>{education.period}</span>
-            </p>
-          </Reveal>
+        <div className={styles.card} data-text>
+          <Glass>
+            <div className={styles.cardBody}>
+              <div className={styles.introduction}>
+                <Portrait />
+                <h2 id="about-title" className={styles.sectionTitle}>
+                  <MaskedText text="About me" />
+                </h2>
+              </div>
+              <Reveal>
+                <p>{person.summary}</p>
+              </Reveal>
+              <Career />
+              <Reveal>
+                <h3 className={styles.minorTitle}>Education</h3>
+                <p>
+                  {education.degree}, {education.school}
+                  <span className={styles.period}>{education.period}</span>
+                </p>
+              </Reveal>
+            </div>
+          </Glass>
         </div>
       </div>
       {skills.map((skill, index) => (
@@ -39,18 +44,22 @@ export function About() {
           data-stage={FIRST_SKILL + index}
           data-side={index % 2 === 0 ? "right" : "left"}
         >
-          <div className={styles.text} data-text>
-            <Image className={styles.skillLogo} src={skill.image} alt="" sizes="6rem" />
-            <h3 className={styles.projectName}>
-              <MaskedText text={skill.name} />
-            </h3>
-            <Reveal>
-              <p className={styles.year}>{skill.versions}</p>
-              <p>{skill.description}</p>
-              <p>
-                Experience level: <strong>{skill.level}</strong>
-              </p>
-            </Reveal>
+          <div className={styles.card} data-text>
+            <Glass>
+              <div className={styles.cardBody}>
+                <Image className={styles.skillLogo} src={skill.image} alt="" sizes="6rem" />
+                <h3 className={styles.projectName}>
+                  <MaskedText text={skill.name} />
+                </h3>
+                <Reveal>
+                  <p className={styles.year}>{skill.versions}</p>
+                  <p>{skill.description}</p>
+                  <p>
+                    Experience level: <strong>{skill.level}</strong>
+                  </p>
+                </Reveal>
+              </div>
+            </Glass>
           </div>
         </div>
       ))}

@@ -9,7 +9,8 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 
 /**
  * The only post-processing in the scene. The threshold keeps it to the glowing
- * window buttons and the brightest highlights.
+ * window buttons and the brightest highlights. Pale backgrounds would wash out, so the
+ * light theme does without it.
  */
 export function Bloom() {
   const gl = useThree((state) => state.gl);
@@ -23,7 +24,7 @@ export function Bloom() {
     const composer = new EffectComposer(gl, target);
     const passes = [
       new RenderPass(scene, camera),
-      new UnrealBloomPass(new Vector2(1, 1), 0.28, 0.5, 1),
+      new UnrealBloomPass(new Vector2(1, 1), 0.2, 0.5, 1),
       new OutputPass(),
     ];
     for (const pass of passes) composer.addPass(pass);

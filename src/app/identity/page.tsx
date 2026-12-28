@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import cards from "../../../public/brand/images/mockup-cards.webp";
 import laptop from "../../../public/brand/images/mockup-laptop.webp";
+import website from "../../../public/brand/images/mockup-website.webp";
 import { BrandMark, BrandWordmark } from "@/components/brand/BrandMark";
 import { Construction } from "@/components/brand/guidelines/Construction";
 import { LogoStage } from "@/components/brand/guidelines/LogoStage";
@@ -191,6 +192,7 @@ export default function BrandPage() {
             <strong>{person.name}</strong>
             <span>Frontend Developer</span>
           </div>
+          <Image src={website} alt="The portfolio home page with the mark in its glass navigation" className={styles.full} />
         </div>
       </section>
 
