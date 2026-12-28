@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { fitDistance, poses, samplePose } from "@/experience/animation/poses";
+import { createWriting } from "@/experience/formations/writing";
 import { formations } from "@/experience/formations";
 import { careerStepCount } from "@/experience/formations/careerSteps";
 import { WINDOW_COLUMNS, WINDOW_ROWS, layoutParts, windowLayout } from "@/experience/formations/layout";
 import { TILE_COUNT, createTile } from "@/experience/formations/types";
 import { STAGE_COUNT } from "@/experience/stages";
 
-const context = { time: 3.2, theme: "dark" as const, focusX: 0, focusZ: -44, spins: [{ angle: 1 }, { angle: 2 }, { angle: 3 }], steps: [0, 0.4, 0, 1] };
+const context = { time: 3.2, theme: "dark" as const, focusX: 0, focusZ: -44, spins: [{ angle: 1 }, { angle: 2 }, { angle: 3 }], steps: [0, 0.4, 0, 1], writing: createWriting() };
 
 describe("window layout", () => {
   it("uses every tile and only known parts", () => {

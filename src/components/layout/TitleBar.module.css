@@ -122,8 +122,23 @@
   cursor: pointer;
 }
 
-.toggle:hover {
-  background: var(--surface-strong);
+.controls {
+  display: flex;
+}
+
+.controls .toggle + .toggle {
+  margin-left: 0;
+}
+
+.language {
+  font: 700 0.875rem/1 var(--font-body), var(--font-khmer), sans-serif;
+}
+
+/* Touch screens would keep it after a tap. */
+@media (hover: hover) {
+  .toggle:hover {
+    background: var(--surface-strong);
+  }
 }
 
 .progress {
@@ -141,6 +156,13 @@
   }
 }
 
+/* The dots make room for the language button. */
+@media (max-width: 560px) {
+  .dot {
+    display: none;
+  }
+}
+
 @media (max-width: 420px) {
   .brand {
     margin-left: 0.25rem;
@@ -152,9 +174,9 @@
     font-size: 0.84rem;
   }
 
-  .dot {
-    width: 0.6rem;
-    height: 0.6rem;
+  .toggle {
+    width: 2.2rem;
+    margin-inline: 0.25rem;
   }
 }
 
@@ -174,7 +196,7 @@
   }
 
   .toggle {
-    width: 2.1rem;
-    margin-inline: 0.15rem;
+    width: 1.9rem;
+    margin-inline: 0.12rem;
   }
 }

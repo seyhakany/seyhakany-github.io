@@ -2,6 +2,7 @@
 import { useReducedMotion, useSpring } from "motion/react";
 import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
+import { keepInPlace } from "@/components/keepInPlace";
 import { SWITCH_END } from "@/components/switch/arrivalScript";
 import { useStage } from "@/components/StageProvider";
 import { useThemeName } from "@/components/theme/themeStore";
@@ -54,7 +55,10 @@ export function Experience() {
   }, []);
 
   useEffect(() => {
+    // The flat pictures leave the page when the scene takes over, which makes it shorter.
+    const restore = keepInPlace();
     document.documentElement.dataset.scene = status;
+    restore();
   }, [status]);
 
   const ready = useCallback(() => setStatus("ready"), []);
@@ -66,7 +70,7 @@ export function Experience() {
       <div className={styles.illustration} aria-hidden>
         <WindowIllustration />
       </div>
-      <div className={styles.canvas} aria-hidden>
+      <div className={styles.canvas} aria-hidden data-scene-layer>
         {mounted && (
           <SceneBoundary onError={unavailable}>
             <SceneCanvas

@@ -7,12 +7,12 @@ import {
   LAST_PROJECT,
   STAGE_COUNT,
 } from "../stages";
-import { brandMark } from "./brandMark";
 import { browserWindow } from "./browserWindow";
 import { careerSteps } from "./careerSteps";
 import { floor } from "./floor";
 import { angularLogo, reactLogo, vueLogo } from "./logos";
 import type { Formation } from "./types";
+import { writing } from "./writing";
 
 const special = new Map<number, Formation>([
   [HOME, browserWindow(0)],
@@ -20,7 +20,7 @@ const special = new Map<number, Formation>([
   [FIRST_SKILL, reactLogo],
   [FIRST_SKILL + 1, vueLogo],
   [FIRST_SKILL + 2, angularLogo],
-  [CONTACT, brandMark],
+  [CONTACT, writing],
 ]);
 
 /** The shape the tiles take at each stage. */

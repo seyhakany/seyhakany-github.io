@@ -2,6 +2,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useRef, type RefObject } from "react";
 import { Vector3, type Mesh } from "three";
+import { useContent } from "@/components/language/languageStore";
 import { experience, skills } from "@/content/portfolio";
 import { holdSpin, sendMarker, startBurst } from "../animation/play";
 import { STEP_LIFT, stepSpots } from "../formations/careerSteps";
@@ -67,6 +68,7 @@ function MarkTarget({ runtime, still }: Props) {
 
 /** Hops along the steps with the name of the role above it. */
 function Marker({ runtime, still, labelRef }: Props & { labelRef: RefObject<HTMLDivElement | null> }) {
+  const { roles } = useContent();
   const ref = useRef<Mesh>(null);
   const point = useRef(new Vector3());
   useFrame(({ camera, size }) => {
@@ -90,7 +92,7 @@ function Marker({ runtime, still, labelRef }: Props & { labelRef: RefObject<HTML
     mesh.scale.set(shown * (1 + squash), shown * (1 - squash), shown * (1 + squash));
     mesh.rotation.y = runtime.time * 0.9;
     if (!element) return;
-    const text = experience.roles[t > 0.5 ? marker.to : marker.from];
+    const text = roles[t > 0.5 ? marker.to : marker.from];
     if (element.textContent !== text) element.textContent = text;
     camera.updateMatrixWorld();
     point.current.set(mesh.position.x, mesh.position.y + 0.62, STUDIO_Z).project(camera);

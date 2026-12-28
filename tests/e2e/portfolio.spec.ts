@@ -44,7 +44,7 @@ test("shows the complete page when WebGL is unavailable", async ({ page }) => {
   });
   await page.goto("./new/");
   await expect.poll(() => sceneState(page)).toBe("unavailable");
-  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.locator("[data-scene-layer] canvas")).toHaveCount(0);
   await page.getByRole("heading", { name: "KhmerCare" }).scrollIntoViewIfNeeded();
   await expect(page.getByRole("img", { name: "KhmerCare home page" })).toBeVisible();
   expect(problems).toEqual([]);
@@ -90,8 +90,7 @@ test("navigation, theme and details work from the keyboard", async ({ page }) =>
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.getByRole("link", { name: "About", exact: true }).press("Enter");
   await expect(page.getByRole("link", { name: "About", exact: true })).toHaveAttribute("aria-current", "true", { timeout: 10_000 });
-  const more = page.getByRole("button", { name: "Read more" }).first();
-  await more.press("Enter");
+  await page.getByRole("link", { name: "Open project Pathmazing Academy" }).press("Enter");
   await expect(page.getByText("we're here to help you become your best self")).toBeVisible();
 });
 
@@ -134,17 +133,94 @@ test("the chosen theme carries over to the other version", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
 });
 
-test("a project picture opens large and closes again", async ({ page }) => {
+test("a project opens as its own page with an address, and closes again", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./new/");
-  await page.getByRole("button", { name: "Larger picture of KhmerCare" }).click();
+  const link = page.getByRole("link", { name: "Open project KhmerCare" });
+  await link.click();
   const dialog = page.getByRole("dialog", { name: "KhmerCare" });
-  await expect(dialog.getByRole("img", { name: "KhmerCare home page" })).toBeVisible();
+  await expect(dialog.getByRole("img", { name: "KhmerCare home page on a phone" })).toBeVisible();
+  await expect(page).toHaveURL(/\?project=khmercare$/);
   const { violations } = await new AxeBuilder({ page }).include("dialog").analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("button", { name: "Larger picture of KhmerCare" })).toBeFocused();
+  await expect(link).toBeFocused();
+  await expect(page).toHaveURL(/\/new\/$/);
+  // The browser's own buttons work as well.
+  await page.goForward();
+  await expect(dialog).toBeVisible();
+  await page.goBack();
+  await expect(dialog).toBeHidden();
+});
+
+test("a shared project link opens that project, and leads to the next one", async ({ page }) => {
+  const problems = watchProblems(page);
+  await page.goto("./new/?project=bquest");
+  await expect(page.getByRole("dialog", { name: "BQuest" })).toBeVisible();
+  await page.getByRole("button", { name: "Next project KhmerCare" }).click();
+  const next = page.getByRole("dialog", { name: "KhmerCare" });
+  await expect(next).toBeVisible();
+  await next.getByRole("button", { name: "Close project" }).click();
+  await expect(next).toBeHidden();
+  await expect(page.getByRole("heading", { name: "KhmerCare" })).toBeInViewport();
+  await expect(page).toHaveURL(/\/new\/$/);
+  expect(problems).toEqual([]);
+});
+
+test("the page can be read in Khmer, also on the next visit", async ({ page }) => {
+  await page.goto("./new/");
+  await page.getByRole("button", { name: "ប្តូរទៅភាសាខ្មែរ" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "km");
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "ទំនាក់ទំនង" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "អំពីខ្ញុំ" })).toBeAttached();
+  await expect(page.locator("html")).toHaveAttribute("lang", "km");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+  await page.getByRole("button", { name: "EN, switch to English" }).click();
+  await expect(page.getByRole("heading", { name: "About me" })).toBeAttached();
+});
+
+test("snow settles in winter and is shaken off", async ({ page }) => {
+  // Without WebGL the snow is the only thing that moves, so slow machines can test it.
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return kind.startsWith("webgl") ? null : Reflect.apply(original, this, [kind, ...rest]);
+    } as typeof original;
+  });
+  await page.clock.setSystemTime(new Date(2027, 0, 10));
+  await page.goto("./new/");
+  const button = page.getByRole("button", { name: "Shake off the snow" });
+  await expect(button).toBeVisible();
+  const depth = () =>
+    page.evaluate(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>("canvas[class*=snow]")!;
+      const box = document.querySelector("header [data-snow]")!.getBoundingClientRect();
+      const scale = canvas.width / window.innerWidth;
+      const strip = canvas.getContext("2d")!.getImageData((box.left + 40) * scale, (box.top - 4) * scale, 120 * scale, 4 * scale);
+      return strip.data.filter((value, index) => index % 4 === 3 && value > 200).length / (strip.data.length / 4);
+    });
+  await expect.poll(depth, { timeout: 40_000 }).toBeGreaterThan(0.6);
+  await button.click();
+  await expect.poll(depth).toBeLessThan(0.3);
+});
+
+test("there is no snow in summer or with reduced motion", async ({ page }) => {
+  const button = page.getByRole("button", { name: "Shake off the snow" });
+  await page.clock.setSystemTime(new Date(2027, 5, 10));
+  await page.goto("./new/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(button).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.setSystemTime(new Date(2027, 0, 10));
+  await page.reload();
+  await page.waitForTimeout(500);
+  await expect(button).toHaveCount(0);
 });
 
 test("a 3D project screen turns when dragged and opens when tapped", async ({ page }) => {
@@ -180,11 +256,22 @@ async function openAt(page: Page, stage: number) {
   return { wide: width >= 900, width, height };
 }
 
-test("the phone beside a project shows its mobile site", async ({ page }) => {
+test("the phone beside a project opens its page", async ({ page }) => {
   const { wide, width, height } = await openAt(page, 6);
   await page.mouse.click(...(wide ? ([width * 0.08, height * 0.65] as const) : ([48, height * 0.38] as const)));
   const dialog = page.getByRole("dialog", { name: "KhmerCare" });
   await expect(dialog.getByRole("img", { name: "KhmerCare home page on a phone" })).toBeVisible();
+});
+
+test("the tiles write a visitor's name", async ({ page }) => {
+  const { wide, width, height } = await openAt(page, 12);
+  const clip = wide
+    ? { x: width * 0.5, y: height * 0.2, width: width * 0.45, height: height * 0.6 }
+    : { x: 0, y: height * 0.1, width, height: height * 0.3 };
+  const before = await page.screenshot({ clip });
+  await page.getByLabel("Write your name with the tiles").fill("Sok");
+  await expect.poll(async () => (await page.screenshot({ clip })).equals(before)).toBe(false);
+  await page.screenshot({ path: test.info().outputPath("name.png") });
 });
 
 test("a career step names its role when tapped", async ({ page }) => {

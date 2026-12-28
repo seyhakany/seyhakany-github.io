@@ -1,6 +1,7 @@
 import type { MotionValue } from "motion/react";
 import { skills } from "@/content/portfolio";
 import { createPlay, type Play } from "./animation/play";
+import { createWriting, type Writing } from "./formations/writing";
 
 export type ThemeName = "dark" | "light";
 
@@ -22,6 +23,10 @@ export type Runtime = {
   nearStages: boolean[];
   /** What the visitor has set in motion. */
   play: Play;
+  /** What the tiles of the contact section show. */
+  writing: Writing;
+  /** How far the camera has flown into a project's screen, from 0 to 1. */
+  dive: { index: number; amount: number };
   /** World-space centre the camera is looking at. */
   focus: { x: number; y: number; z: number };
 };
@@ -42,6 +47,8 @@ export function createRuntime(stageCount: number): Runtime {
     ripple: { x: 0, y: 0, startedAt: -100 },
     nearStages: new Array<boolean>(stageCount).fill(false),
     play: createPlay(skills.length),
+    writing: createWriting(),
+    dive: { index: -1, amount: 0 },
     focus: { x: 0, y: 0, z: 0 },
   };
 }

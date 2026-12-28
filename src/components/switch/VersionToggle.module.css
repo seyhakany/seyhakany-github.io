@@ -30,6 +30,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.toggle:lang(km) {
+  font-family: var(--font-khmer), system-ui, sans-serif;
+  letter-spacing: normal;
+}
+
 :global([data-theme="light"]) .toggle {
   --tint: rgb(255 255 255 / 0.62);
   --solid: #f7f7fb;

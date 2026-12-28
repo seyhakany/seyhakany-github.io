@@ -1,7 +1,9 @@
 import { Providers } from "@/components/Providers";
 import { BrandIntro } from "@/components/brand/BrandIntro";
 import { TitleBar } from "@/components/layout/TitleBar";
-import { PictureDialog } from "@/components/picture/PictureDialog";
+import { ProjectPage } from "@/components/project/ProjectPage";
+import { SkipLink } from "@/components/layout/SkipLink";
+import { Snow } from "@/components/season/Snow";
 import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
 import { Hero } from "@/components/sections/Hero";
@@ -16,9 +18,7 @@ export const metadata = homeMetadata;
 export default function NewVersion() {
   return (
     <Providers>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
+      <SkipLink />
       <TitleBar />
       <Experience />
       <main id="main">
@@ -27,7 +27,8 @@ export default function NewVersion() {
         <About />
         <Contact />
       </main>
-      <PictureDialog />
+      <ProjectPage />
+      <Snow />
       <BrandIntro />
       <VersionToggle current="new" />
       <VersionSwitch />

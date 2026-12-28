@@ -2,6 +2,7 @@
 import { useMotionValueEvent } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useStage } from "@/components/StageProvider";
+import { useContent } from "@/components/language/languageStore";
 import { Glass } from "@/components/ui/Glass";
 import { projects } from "@/content/portfolio";
 import { FIRST_PROJECT } from "@/experience/stages";
@@ -13,6 +14,7 @@ const nearest = (stage: number) =>
 /** Stays under the title bar while the projects are on screen, and jumps to any of them. */
 export function ProjectMenu() {
   const stage = useStage();
+  const { navigation } = useContent();
   const [active, setActive] = useState(0);
   const list = useRef<HTMLUListElement>(null);
   useMotionValueEvent(stage, "change", (value) => setActive(nearest(value)));
@@ -27,7 +29,7 @@ export function ProjectMenu() {
 
   return (
     <div className={styles.track}>
-      <nav className={styles.menu} aria-label="Projects">
+      <nav className={styles.menu} aria-label={navigation.projects}>
         <Glass className={styles.sheet} radius={22} bezel={12}>
           <ul className={styles.list} ref={list}>
             {projects.map(({ id, name }, index) => (

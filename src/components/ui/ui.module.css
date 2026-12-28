@@ -7,8 +7,8 @@
   display: inline-block;
   overflow: clip;
   vertical-align: bottom;
-  padding: 0.08em 0.04em 0.2em;
-  margin: -0.08em -0.04em -0.2em;
+  padding: var(--mask-room, 0.08em) 0.04em var(--mask-room, 0.2em);
+  margin: calc(var(--mask-room, 0.08em) * -1) -0.04em calc(var(--mask-room, 0.2em) * -1);
 }
 
 .word {

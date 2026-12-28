@@ -1,0 +1,57 @@
+/* Needs the scene, so it only appears with it. */
+.writer {
+  display: none;
+  margin-top: 1.25rem;
+}
+
+:global([data-scene="ready"]) .writer {
+  display: block;
+}
+
+.writer label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--text-soft);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hint {
+  color: var(--text-soft);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* The logo only breaks where the scene moves. */
+:global([data-still]) .hint {
+  display: none;
+}
+
+.input {
+  flex: 0 1 13rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.4rem 1.2rem;
+  border: 0;
+  border-radius: 1.4rem;
+  background: var(--surface);
+  box-shadow:
+    inset 1px 1px 0.5px var(--glass-edge),
+    inset -1px -1px 0.5px var(--glass-echo);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+
+.input::placeholder {
+  color: var(--text-soft);
+  font-weight: 500;
+  opacity: 1;
+}

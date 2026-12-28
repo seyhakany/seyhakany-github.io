@@ -2,14 +2,16 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
 import { useRef } from "react";
+import { useContent } from "@/components/language/languageStore";
 import { Glass } from "@/components/ui/Glass";
 import { MaskedText, Reveal } from "@/components/ui/Reveal";
-import { education, experience, person, projects, skills } from "@/content/portfolio";
+import { experience } from "@/content/portfolio";
 import { ABOUT, FIRST_SKILL } from "@/experience/stages";
 import portrait from "../../../public/images/profile/kany.jpg";
 import styles from "./sections.module.css";
 
 export function About() {
+  const { education, projects, skills, summary, text } = useContent();
   return (
     <section aria-labelledby="about-title">
       <div className={styles.panel} data-side="left">
@@ -17,31 +19,31 @@ export function About() {
         {/* On phones the scene rests at the top of this long panel, before the cards cover the steps. */}
         <div className={styles.openingScreen} data-stage={ABOUT} />
         <div className={`${styles.card} ${styles.bento}`} data-text>
-          <Glass className={styles.wide}>
+          <Glass className={styles.wide} snow>
             <div className={styles.introduction}>
               <Portrait />
               <div>
                 <h2 id="about-title" className={styles.sectionTitle}>
-                  <MaskedText text="About me" />
+                  <MaskedText text={text.about} />
                 </h2>
                 <Reveal>
-                  <p>{person.summary}</p>
+                  <p>{summary}</p>
                 </Reveal>
               </div>
             </div>
           </Glass>
-          <Glass>
-            <Fact value="7+" label="years in front-end development" />
+          <Glass snow>
+            <Fact value="7+" label={text.yearsLabel} />
           </Glass>
-          <Glass>
-            <Fact value={String(projects.length)} label="projects you can explore here" />
+          <Glass snow>
+            <Fact value={String(projects.length)} label={text.projectsLabel} />
           </Glass>
-          <Glass className={styles.half}>
+          <Glass className={styles.half} snow>
             <div className={styles.bentoBody}>
               <Career />
             </div>
           </Glass>
-          <Glass className={styles.half}>
+          <Glass className={styles.half} snow>
             <div className={styles.bentoBody}>
               <Reveal>
                 <h3 className={styles.minorTitle}>{education.degree}</h3>
@@ -62,16 +64,16 @@ export function About() {
           data-side={index % 2 === 0 ? "right" : "left"}
         >
           <div className={styles.card} data-text>
-            <Glass>
+            <Glass snow>
               <div className={styles.cardBody}>
                 <Image className={styles.skillLogo} src={skill.image} alt="" sizes="6rem" />
-                <h3 className={styles.projectName}>
+                <h3 className={styles.projectName} lang="en">
                   <MaskedText text={skill.name} />
                 </h3>
                 <Reveal>
                   <p className={styles.year}>
                     {skill.versions}
-                    {index === 0 && <span className={styles.hint}>Spin the logo</span>}
+                    {index === 0 && <span className={styles.hint}>{text.spinHint}</span>}
                   </p>
                   <p className={styles.use}>{skill.description}</p>
                   <ul className={styles.tools} aria-label={`Used with ${skill.name}`}>
@@ -131,23 +133,24 @@ function Portrait() {
 }
 
 function Career() {
+  const { period, roles, text } = useContent();
   const ref = useRef<HTMLOListElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "end 0.6"] });
   return (
     <Reveal>
       <h3 className={styles.minorTitle}>
         {experience.company}
-        <span className={styles.period}>{experience.period}</span>
+        <span className={styles.period}>{period}</span>
       </h3>
       <ol className={styles.career} ref={ref}>
         <motion.span className={styles.careerLine} style={{ scaleY: scrollYProgress }} aria-hidden />
-        {experience.roles.map((role, index) => (
-          <li key={role} aria-current={index === experience.roles.length - 1 ? "step" : undefined}>
+        {roles.map((role, index) => (
+          <li key={role} aria-current={index === roles.length - 1 ? "step" : undefined}>
             {role}
           </li>
         ))}
       </ol>
-      <p className={`${styles.hint} ${styles.hintLine}`}>Tap a 3D step</p>
+      <p className={`${styles.hint} ${styles.hintLine}`}>{text.stepHint}</p>
     </Reveal>
   );
 }
