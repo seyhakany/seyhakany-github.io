@@ -7,6 +7,10 @@ export const site = {
     "Portfolio of Seyhakany Chheng, a lead web developer with over 6 years of front-end experience in React, Next.js, Vue and Angular.",
 } as const;
 
+/** The home page keeps the classic design. The new one lives beside it until it takes over. */
+export const classicHref = `${basePath}/`;
+export const newVersionHref = `${basePath}/new/`;
+
 export const resumeHref = `${basePath}/resume.pdf`;
 
 /** Page sections in scroll order that appear in the navigation. */

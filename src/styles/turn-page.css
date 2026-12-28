@@ -1,0 +1,83 @@
+/*
+ * Switching between the classic and new versions turns the page like a cube.
+ * Both pages opt in, and the browser animates pictures of them, so no script is
+ * needed. Browsers without cross-page view transitions switch at once.
+ */
+@view-transition {
+  navigation: auto;
+}
+
+:root {
+  --turn: 1;
+}
+
+:root[data-version="classic"] {
+  --turn: -1;
+}
+
+::view-transition {
+  background: #04061a;
+}
+
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  height: 100%;
+  overflow: clip;
+  backface-visibility: hidden;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  animation: turn-away 1.1s both;
+}
+
+::view-transition-new(root) {
+  animation: turn-in 1.1s both;
+}
+
+/* Each face sits half a screen in front of the cube's centre. The cube moves back mid-turn. */
+@keyframes turn-away {
+  from {
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.6);
+    transform: perspective(140vw) translateZ(-50vw) rotateY(0deg) translateZ(50vw);
+  }
+  50% {
+    animation-timing-function: cubic-bezier(0.2, 0.4, 0.3, 1);
+    transform: perspective(140vw) translateZ(-85vw) rotateY(calc(var(--turn) * -45deg)) translateZ(50vw);
+    filter: brightness(0.6);
+  }
+  to {
+    transform: perspective(140vw) translateZ(-50vw) rotateY(calc(var(--turn) * -90deg)) translateZ(50vw);
+    filter: brightness(0.2);
+  }
+}
+
+@keyframes turn-in {
+  from {
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.6);
+    transform: perspective(140vw) translateZ(-50vw) rotateY(calc(var(--turn) * 90deg)) translateZ(50vw);
+    filter: brightness(0.2);
+  }
+  50% {
+    animation-timing-function: cubic-bezier(0.2, 0.4, 0.3, 1);
+    transform: perspective(140vw) translateZ(-85vw) rotateY(calc(var(--turn) * 45deg)) translateZ(50vw);
+    filter: brightness(0.6);
+  }
+  to {
+    transform: perspective(140vw) translateZ(-50vw) rotateY(0deg) translateZ(50vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

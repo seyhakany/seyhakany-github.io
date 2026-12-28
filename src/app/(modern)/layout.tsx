@@ -1,0 +1,37 @@
+import type { Viewport } from "next";
+import { Anybody, Instrument_Sans } from "next/font/google";
+import type { ReactNode } from "react";
+import { introScript } from "@/components/brand/introScript";
+import { rootMetadata } from "@/content/metadata";
+import { newVersionHref } from "@/content/site";
+import "@/styles/global.css";
+
+const display = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--font-display" });
+const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
+
+export const metadata = rootMetadata;
+
+export const viewport: Viewport = {
+  themeColor: "#04061a",
+  colorScheme: "dark light",
+};
+
+export default function ModernLayout({ children }: { children: ReactNode }) {
+  return (
+    <html
+      lang="en"
+      data-theme="dark"
+      data-scroll-behavior="smooth"
+      className={`${display.variable} ${body.variable}`}
+      suppressHydrationWarning
+    >
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: introScript(newVersionHref) }} />
+        <noscript>
+          <style>{"[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}"}</style>
+        </noscript>
+        {children}
+      </body>
+    </html>
+  );
+}

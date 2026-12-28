@@ -1,6 +1,10 @@
 # Seyhakany Chheng's portfolio
 
-A single static page with a scroll-driven 3D scene. 600 tiles form a browser window, then
+The home page keeps the classic design. The new version lives at `/new/`, and a button on each
+opens the other with a page turn made from cross-page view transitions. To make the new version
+the home page, swap the two pages in `src/app`.
+
+The new version is a static page with a scroll-driven 3D scene. 600 tiles form a browser window, then
 re-form for each section: a floor for the projects, four steps for the career, a logo for
 each framework, and finally the SK mark.
 
@@ -33,6 +37,8 @@ installed Chromium instead.
 
 | Path | Contents |
 | --- | --- |
+| `src/classic` | The classic home page, built with MUI and Emotion |
+| `src/styles/turn-page.css` | The page turn between the two versions |
 | `src/content` | All text, links and project data |
 | `src/components` | Page sections and controls, animated with Motion |
 | `src/experience/stages.ts` | The stops along the journey, one per `data-stage` section |
@@ -50,7 +56,7 @@ To add a project, add it to `src/content/portfolio.ts`. The page, camera and sce
 The SK mark is 21 points in `src/components/brand/geometry.json`. Every logo file, icon and 3D
 model comes from them, so change the points and run `yarn brand` (Node.js 22.18 or later) to
 rebuild `public/brand`, icons included. The renders in `public/brand/images` and
-`src/app/opengraph-image.png` are made separately and need replacing by hand.
+`public/brand/images/social.png` are made separately and need replacing by hand.
 
 - `BrandMark` is the flat logo, and the one to use by default.
 - `BrandLogo3D` is the animated logo. It loads Three.js on demand and falls back to `BrandMark`.

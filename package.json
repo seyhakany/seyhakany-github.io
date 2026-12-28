@@ -17,11 +17,16 @@
     "brand": "node scripts/brand/build-logos.mjs && node scripts/brand/build-glb.mjs"
   },
   "dependencies": {
+    "@emotion/react": "11.14.0",
+    "@emotion/styled": "11.14.1",
+    "@mui/icons-material": "9.6.0",
+    "@mui/material": "9.6.0",
     "@react-three/fiber": "9.8.2",
     "motion": "15.0.3",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-rough-notation": "1.0.8",
     "three": "0.188.0"
   },
   "devDependencies": {

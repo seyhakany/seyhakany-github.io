@@ -73,7 +73,7 @@ describe("3D logo", () => {
 });
 
 it("ships every file the guidelines and manifest link to", () => {
-  const sources = ["src/app/identity/page.tsx", "src/app/manifest.ts"].map((file) => readFileSync(file, "utf8")).join();
+  const sources = ["src/app/(modern)/identity/page.tsx", "src/app/manifest.ts"].map((file) => readFileSync(file, "utf8")).join();
   const files = [...sources.matchAll(/"((?:logo|png|icons|3d)\/[\w./-]+)"/g)].map(([, file]) => file);
   expect(files.length).toBeGreaterThan(15);
   for (const file of [...files, "icons/icon-192.png", "icons/icon-512.png"]) {

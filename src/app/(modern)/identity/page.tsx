@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import cards from "../../../public/brand/images/mockup-cards.webp";
-import laptop from "../../../public/brand/images/mockup-laptop.webp";
-import website from "../../../public/brand/images/mockup-website.webp";
+import cards from "../../../../public/brand/images/mockup-cards.webp";
+import laptop from "../../../../public/brand/images/mockup-laptop.webp";
+import website from "../../../../public/brand/images/mockup-website.webp";
 import { BrandMark, BrandWordmark } from "@/components/brand/BrandMark";
 import { Construction } from "@/components/brand/guidelines/Construction";
 import { LogoStage } from "@/components/brand/guidelines/LogoStage";
@@ -67,7 +67,7 @@ export default function BrandPage() {
   return (
     <main className={styles.page}>
       <section className={styles.opening}>
-        <Link href="/" className={styles.home} aria-label={`${person.name}, home page`}>
+        <Link href="/new/" className={styles.home} aria-label={`${person.name}, home page`}>
           <BrandMark tone="mono" />
           <BrandWordmark />
         </Link>

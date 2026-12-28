@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   poweredByHeader: false,
   reactStrictMode: true,
+  // The classic and new versions have separate root layouts, so the 404 page needs its own.
+  experimental: { globalNotFound: true },
   // Static hosting has no image optimisation server.
   images: { unoptimized: true },
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
