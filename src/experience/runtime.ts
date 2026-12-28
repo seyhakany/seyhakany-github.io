@@ -1,4 +1,6 @@
 import type { MotionValue } from "motion/react";
+import { skills } from "@/content/portfolio";
+import { createPlay, type Play } from "./animation/play";
 
 export type ThemeName = "dark" | "light";
 
@@ -18,6 +20,8 @@ export type Runtime = {
   ripple: { x: number; y: number; startedAt: number };
   /** Stages whose sections are within a screen of the viewport. */
   nearStages: boolean[];
+  /** What the visitor has set in motion. */
+  play: Play;
   /** World-space centre the camera is looking at. */
   focus: { x: number; y: number; z: number };
 };
@@ -37,6 +41,7 @@ export function createRuntime(stageCount: number): Runtime {
     pointer: { x: 0, y: 0, strength: 0 },
     ripple: { x: 0, y: 0, startedAt: -100 },
     nearStages: new Array<boolean>(stageCount).fill(false),
+    play: createPlay(skills.length),
     focus: { x: 0, y: 0, z: 0 },
   };
 }

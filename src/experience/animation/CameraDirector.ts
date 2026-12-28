@@ -3,6 +3,7 @@ import type { PointerTarget } from "../interaction/pointer";
 import { clamp, damp } from "../math";
 import type { Runtime } from "../runtime";
 import { STAGE_COUNT } from "../stages";
+import { advancePlay, settlePlay } from "./play";
 import { fitDistance, poses, samplePose } from "./poses";
 
 const INTRO_SECONDS = 2.2;
@@ -25,6 +26,7 @@ export class CameraDirector {
     runtime.intro = 1;
     runtime.time = 0;
     runtime.pointer.strength = 0;
+    settlePlay(runtime.play);
   }
 
   advance(runtime: Runtime, stage: number, frameDelta: number) {
@@ -34,6 +36,7 @@ export class CameraDirector {
     runtime.stage = clamp(stage, 0, STAGE_COUNT - 1);
     runtime.time += delta;
     runtime.intro = stage > 0.5 ? 1 : clamp(runtime.intro + delta / INTRO_SECONDS);
+    advancePlay(runtime.play, runtime.stage, delta);
     const { pointer } = runtime;
     pointer.x = damp(pointer.x, this.pointer.x, 6, delta);
     pointer.y = damp(pointer.y, this.pointer.y, 6, delta);

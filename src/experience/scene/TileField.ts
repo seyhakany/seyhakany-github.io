@@ -1,4 +1,5 @@
 import {
+  Color,
   DynamicDrawUsage,
   Euler,
   InstancedBufferAttribute,
@@ -15,8 +16,14 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { formations } from "../formations";
 import { TILE_COUNT, createTile, type Formation, type FormationContext } from "../formations/types";
 import { createTileMaterial } from "../materials/tile";
+import { BURST_SECONDS, burstAmount } from "../animation/play";
+import { CONTACT, HOME } from "../stages";
 import { hash, lerp, smoothstep } from "../math";
 import type { Runtime, ThemeName } from "../runtime";
+
+/** Seconds a painted tile keeps its colour. */
+const PAINT_SECONDS = 2.6;
+const brand = ["#7038f5", "#2f6bff", "#22d3ee"].map((hex) => new Color(hex));
 
 /** Share of a transition used to stagger the tiles. */
 const STAGGER = 0.55;
@@ -29,7 +36,7 @@ export class TileField {
   private readonly glow: InstancedBufferAttribute;
   private readonly from = createTile();
   private readonly to = createTile();
-  private readonly context: FormationContext = { time: 0, theme: "dark", focusX: 0, focusZ: 0 };
+  private readonly context: FormationContext = { time: 0, theme: "dark", focusX: 0, focusZ: 0, spins: [], steps: [] };
   private readonly matrix = new Matrix4();
   private readonly position = new Vector3();
   private readonly rotation = new Quaternion();
@@ -44,6 +51,10 @@ export class TileField {
     ripple: { point: new Vector3(), visible: false },
   };
   private rippleStart = -100;
+  /** Fresh paint on each tile of the first screen, from 1 down to 0, and its colour. */
+  private readonly paint = new Float32Array(TILE_COUNT);
+  private readonly paintColors = new Float32Array(TILE_COUNT * 3);
+  private readonly brush = new Color();
   private readonly delays = Float32Array.from({ length: TILE_COUNT }, (_, i) => hash(i * 7 + 3));
   private readonly drift = Array.from({ length: TILE_COUNT }, (_, i) => ({
     x: hash(i * 3 + 11) - 0.5,
@@ -98,6 +109,9 @@ export class TileField {
     context.focusX = runtime.focus.x;
     context.focusZ = runtime.focus.z;
 
+    context.spins = runtime.play.spins;
+    context.steps = runtime.play.steps;
+
     const { x: px, y: py, strength } = runtime.pointer;
     this.project(start, px, py, camera, hits.from);
     if (!same) this.project(end, px, py, camera, hits.to);
@@ -108,6 +122,17 @@ export class TileField {
     }
     const age = runtime.time - this.rippleStart;
     const rippling = age < 2.2 && hits.ripple.visible;
+
+    const { burst } = runtime.play;
+    const burstAge = runtime.time - burst.startedAt;
+    const bursting = burstAge < BURST_SECONDS && Math.abs(runtime.stage - CONTACT) < 0.6;
+
+    const painting = runtime.stage < HOME + 0.6;
+    const drying = runtime.delta / PAINT_SECONDS;
+    // The brush runs through the brand colours as it goes.
+    const hue = (runtime.time * 0.5) % 3;
+    const shade = Math.floor(hue);
+    this.brush.lerpColors(brand[shade], brand[(shade + 1) % 3], hue - shade);
 
     const colors = this.mesh.instanceColor!.array;
     const glows = this.glow.array;
@@ -152,7 +177,31 @@ export class TileField {
       y += drift.y * 4 * flight;
       z += drift.z * 5 * flight;
 
+      if (bursting) {
+        const amount = burstAmount(burstAge, this.delays[i]);
+        const reach = 1.4 + this.delays[i] * 1.6;
+        x += ((x - burst.x) * 0.55 + drift.x * 5) * reach * 0.5 * amount;
+        y += ((y - burst.y) * 0.55 + drift.y * 4) * reach * 0.5 * amount;
+        z += (drift.z + 0.35) * 5 * amount;
+        glow += amount * 0.35;
+        flight = Math.max(flight, amount);
+      }
+
       let lift = push * strength;
+      if (painting) {
+        // Pressed in under the pointer, with a trail of colour that dries behind it.
+        const wet = Math.min(1, lift * 2.2) * runtime.intro;
+        if (wet > this.paint[i]) {
+          this.paint[i] = wet;
+          this.brush.toArray(this.paintColors, i * 3);
+        } else this.paint[i] = Math.max(0, this.paint[i] - drying);
+        const cover = smoothstep(0, 0.7, this.paint[i]) * (1 - t);
+        r = lerp(r, this.paintColors[i * 3], cover);
+        g = lerp(g, this.paintColors[i * 3 + 1], cover);
+        b = lerp(b, this.paintColors[i * 3 + 2], cover);
+        glow += cover * 0.35;
+        lift *= lerp(-0.75, 1, t);
+      }
       if (rippling) {
         const point = hits.ripple.point;
         const far = Math.hypot(x - point.x, (y - point.y) * wall, (z - point.z) * (1 - wall));
@@ -169,7 +218,7 @@ export class TileField {
       colors[i * 3] = r;
       colors[i * 3 + 1] = g;
       colors[i * 3 + 2] = b;
-      glows[i] = glow + lift * 0.12;
+      glows[i] = glow + Math.abs(lift) * 0.12;
     }
     this.mesh.instanceMatrix.needsUpdate = true;
     this.mesh.instanceColor!.needsUpdate = true;

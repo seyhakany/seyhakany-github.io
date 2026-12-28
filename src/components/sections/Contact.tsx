@@ -34,6 +34,7 @@ export function Contact() {
             <ActionLink href={person.links.github}>GitHub</ActionLink>
             <ActionLink href={person.links.facebook}>Facebook</ActionLink>
           </div>
+          <p className={`${styles.hint} ${styles.hintLine} ${styles.hintMoving}`}>Tap the 3D logo to break it</p>
         </Reveal>
       </div>
       <footer className={styles.footer}>

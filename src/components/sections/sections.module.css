@@ -11,9 +11,13 @@
   padding: 50svh var(--gutter) max(6rem, 12svh);
 }
 
+.hero,
 .panel {
-  /* Sideways movement turns the 3D screens; the page only scrolls up and down. */
+  /* Sideways movement plays with the scene; the page only scrolls up and down. */
   touch-action: pan-y pinch-zoom;
+}
+
+.panel {
   min-height: 130svh;
   padding-block: 58svh 30svh;
 }
@@ -40,6 +44,12 @@
   display: none;
   float: right;
   font-weight: 500;
+}
+
+.hintLine {
+  float: none;
+  margin-top: 1rem;
+  font-size: 0.9375rem;
 }
 
 /* A project's resting point: following a link to it centres its panel, like the scene does. */
@@ -194,6 +204,10 @@
 
 :global([data-scene="ready"]) .hint {
   display: block;
+}
+
+:global([data-scene="ready"][data-still]) .hintMoving {
+  display: none;
 }
 
 :global([data-scene="ready"]) .preview,
