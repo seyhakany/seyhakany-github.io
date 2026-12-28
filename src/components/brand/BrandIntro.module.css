@@ -1,0 +1,58 @@
+/* Hidden unless the script in the page head decided to play the intro. */
+.overlay {
+  display: none;
+}
+
+:global([data-intro="play"]) .overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: #070a20;
+}
+
+.stage {
+  position: absolute;
+  width: min(100vw, 62rem);
+  height: min(100svh, 40rem);
+}
+
+.mark {
+  position: relative;
+  opacity: 0;
+  will-change: transform;
+}
+
+.mark svg {
+  display: block;
+  height: 100%;
+}
+
+.skip {
+  position: absolute;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: #c6ccda;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.skip:hover {
+  color: #ffffff;
+}
+
+/* The flying mark becomes this one, so only one is visible at a time. */
+:global([data-intro="play"] [data-brand-home]) {
+  visibility: hidden;
+}

@@ -6,8 +6,8 @@ import {
   HOME,
   LAST_PROJECT,
   STAGE_COUNT,
-  STUDIO_Z,
 } from "../stages";
+import { brandMark } from "./brandMark";
 import { browserWindow } from "./browserWindow";
 import { careerSteps } from "./careerSteps";
 import { floor } from "./floor";
@@ -20,7 +20,7 @@ const special = new Map<number, Formation>([
   [FIRST_SKILL, reactLogo],
   [FIRST_SKILL + 1, vueLogo],
   [FIRST_SKILL + 2, angularLogo],
-  [CONTACT, browserWindow(STUDIO_Z)],
+  [CONTACT, brandMark],
 ]);
 
 /** The shape the tiles take at each stage. */

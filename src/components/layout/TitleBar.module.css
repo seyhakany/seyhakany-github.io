@@ -12,6 +12,26 @@
   color: var(--text);
 }
 
+.nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.25rem, 1.5vw, 1rem);
+}
+
+.brand {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+}
+
+.brand span,
+.brand svg {
+  display: block;
+  height: 1.5rem;
+}
+
 .list {
   display: flex;
   gap: clamp(0rem, 1vw, 0.5rem);
@@ -79,6 +99,13 @@
   height: 2px;
   background: linear-gradient(90deg, var(--purple), var(--blue), var(--cyan));
   transform-origin: left;
+}
+
+/* On phones the logo is the way home, which leaves room for the other labels. */
+@media (max-width: 480px) {
+  .list [data-section="home"] {
+    display: none;
+  }
 }
 
 @media (max-width: 420px) {

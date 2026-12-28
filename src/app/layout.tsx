@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Anybody, Instrument_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { introScript } from "@/components/brand/introScript";
 import { person } from "@/content/portfolio";
-import { site } from "@/content/site";
+import { basePath, site } from "@/content/site";
 import "@/styles/global.css";
 
 const display = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--font-display" });
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: introScript(`${basePath}/`) }} />
         <noscript>
           <style>{"[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}"}</style>
         </noscript>

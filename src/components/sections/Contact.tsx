@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { ActionLink } from "@/components/ui/ActionLink";
 import { MaskedText, Reveal } from "@/components/ui/Reveal";
 import { person } from "@/content/portfolio";
@@ -31,7 +33,13 @@ export function Contact() {
           </div>
         </Reveal>
       </div>
-      <footer className={styles.footer}>© {new Date().getFullYear()} {person.name}</footer>
+      <footer className={styles.footer}>
+        <BrandMark className={styles.footerMark} />
+        <span>
+          © {new Date().getFullYear()} {person.name}
+        </span>
+        <Link href="/identity">Brand guidelines</Link>
+      </footer>
     </section>
   );
 }

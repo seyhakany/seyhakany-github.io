@@ -1,0 +1,453 @@
+/* The guidelines show the brand's own colours, so they ignore the site theme. */
+.page {
+  background: #070a20;
+  color: #ffffff;
+}
+
+.page h1,
+.page h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: 128%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.page h1 {
+  font-size: clamp(2.4rem, 6vw, 5.5rem);
+}
+
+.page h2 {
+  font-size: clamp(2rem, 4.4vw, 4rem);
+}
+
+.page p {
+  max-width: 34rem;
+  margin: 1.25rem 0 0;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+}
+
+.onMidnight {
+  background: #070a20;
+  color: #ffffff;
+}
+
+.onWhite {
+  background: #ffffff;
+  color: #070a20;
+}
+
+.onPurple {
+  background: #7038f5;
+  color: #ffffff;
+}
+
+.onSilver {
+  background: #c6ccda;
+  color: #070a20;
+}
+
+.onWhite,
+.onSilver {
+  --focus: #7038f5;
+}
+
+.onPurple {
+  --focus: #ffffff;
+}
+
+.section {
+  padding: clamp(4rem, 10vw, 9rem) var(--gutter);
+}
+
+.split {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: center;
+}
+
+/* Opening */
+.opening {
+  --focus: #22d3ee;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: 1.5rem var(--gutter) max(2rem, 5svh);
+}
+
+.home {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  color: #ffffff;
+}
+
+.home svg:first-child {
+  height: 1.75rem;
+}
+
+.home svg:last-child {
+  height: 1.17rem;
+}
+
+.stage {
+  flex: 1;
+  min-height: 45svh;
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.controls {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2.25rem;
+}
+
+.controls button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #1a2050;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms;
+}
+
+.controls button:hover {
+  background: #262e6e;
+}
+
+.controls button[aria-pressed="true"] {
+  background: #ffffff;
+  color: #070a20;
+}
+
+.segments {
+  display: flex;
+  border-radius: 0.5rem;
+  background: #1a2050;
+}
+
+.openingText {
+  position: relative;
+  z-index: 1;
+}
+
+.openingText p {
+  margin-top: 0.75rem;
+  color: #c6ccda;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls .replay {
+    display: none;
+  }
+}
+
+/* Idea */
+.idea {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+}
+
+.giant {
+  width: 100%;
+}
+
+/* Construction */
+.construction {
+  width: 100%;
+}
+
+.grid {
+  stroke: #2f6bff;
+  stroke-width: 0.1;
+  opacity: 0.55;
+}
+
+.guides {
+  stroke: #22d3ee;
+  stroke-width: 0.25;
+  stroke-dasharray: 1.2 1;
+}
+
+.outline {
+  fill: rgb(112 56 245 / 0.42);
+  stroke: #ffffff;
+  stroke-width: 0.45;
+}
+
+.points {
+  fill: #22d3ee;
+}
+
+.measures path {
+  fill: none;
+  stroke: #c6ccda;
+  stroke-width: 0.3;
+}
+
+.measures text {
+  fill: #ffffff;
+  font-family: var(--font-body);
+  font-size: 4.4px;
+  font-weight: 600;
+}
+
+/* Variations: grounds meet edge to edge so each colour is judged at full size. */
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mosaic li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(13rem, 26vw, 24rem);
+  padding: 2rem 1.25rem 4rem;
+}
+
+.mosaic img {
+  width: auto;
+  max-width: 100%;
+  height: clamp(4.5rem, 9vw, 8rem);
+}
+
+.mosaic .wide {
+  grid-column: span 2;
+}
+
+.mosaic .wide img {
+  width: min(100%, 34rem);
+  height: auto;
+}
+
+.mosaic span {
+  position: absolute;
+  inset: auto 1.25rem 1.1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* Clear space */
+.space {
+  display: grid;
+  gap: 3rem;
+  justify-items: start;
+}
+
+/* 14 of 94 units on each side of the mark. */
+.clear {
+  width: min(100%, 26rem);
+  padding: 11.5%;
+  background: #e2dbfd;
+}
+
+.clear svg {
+  display: block;
+  width: 100%;
+  background: #ffffff;
+}
+
+.sizes {
+  display: flex;
+  align-items: flex-end;
+  gap: 2rem;
+}
+
+.sizes svg {
+  display: block;
+  height: 100%;
+}
+
+/* Type */
+.page .specimen {
+  font-size: clamp(3rem, 14.4vw, 17rem);
+  line-height: 0.9;
+}
+
+.typeRow {
+  display: grid;
+  gap: 0 4rem;
+  margin-top: clamp(1.5rem, 4vw, 4rem);
+}
+
+/* Colour: the width of each band is its share of a typical layout. */
+.palette {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.palette li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 9.5rem;
+  padding: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.palette strong {
+  font-size: 1.125rem;
+}
+
+/* In use */
+.uses {
+  display: grid;
+}
+
+.uses > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.icons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding: 4rem 1.5rem;
+  background: #ffffff;
+}
+
+.icons img:first-child {
+  width: clamp(7rem, 15vw, 13rem);
+}
+
+.icons img:last-child {
+  width: clamp(3rem, 5vw, 4.5rem);
+}
+
+.profile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-bottom: 2.5rem;
+  background: #e4e7f6;
+  color: #070a20;
+}
+
+.cover {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(9rem, 15vw, 13rem);
+  overflow: hidden;
+  background: linear-gradient(45deg, #7038f5, #2f6bff);
+  color: rgb(255 255 255 / 0.18);
+}
+
+.cover svg {
+  height: 190%;
+}
+
+.profile img {
+  width: 7.5rem;
+  height: 7.5rem;
+  margin: -3.75rem 0 1rem 1.5rem;
+  border: 5px solid #e4e7f6;
+  border-radius: 50%;
+}
+
+.profile strong,
+.profile span {
+  margin-left: 1.5rem;
+}
+
+.profile strong {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-stretch: 115%;
+  font-weight: 700;
+}
+
+/* Files */
+.files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.files li {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 3.25rem;
+  border-bottom: 1px solid rgb(7 10 32 / 0.2);
+}
+
+.files span {
+  flex: 1;
+}
+
+.files a {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-underline-offset: 0.3em;
+}
+
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .idea {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+  }
+
+  .mosaic {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .typeRow {
+    grid-template-columns: repeat(2, minmax(0, 34rem));
+  }
+
+  .palette {
+    flex-direction: row;
+  }
+
+  .palette li {
+    flex-basis: 0;
+    min-width: 9.5rem;
+    min-height: 34rem;
+  }
+
+  .uses {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .files {
+    align-self: start;
+  }
+}
