@@ -5,10 +5,10 @@ type Point = { x: number; y: number };
 export type Vortex = { startedAt: number; centre: Point; spin: number };
 
 let vortex: Vortex | null = null;
-/** Set by the 3D scene while it can draw the vortex: tells where on the screen it opens. */
-let findCentre: (() => Point) | null = null;
+/** Set by the 3D scene while it can draw the vortex. */
+let canSwirl = false;
 
-export const setVortexScene = (find: (() => Point) | null) => void (findCentre = find);
+export const setCanSwirl = (value: boolean) => void (canSwirl = value);
 /** The vortex that is open now, if any. */
 export const currentVortex = () => vortex;
 
@@ -44,13 +44,15 @@ const onScreen = (element: Element) => {
  * Lets a vortex swallow the page, calls `change` while the page is gone, and gives the page
  * back. Returns false if there is no moving scene to draw it, so the caller changes at once.
  */
-export function throughVortex(spin: number, change: () => void) {
+export function throughVortex(button: Element, spin: number, change: () => void) {
   if (vortex) return true;
-  if (!findCentre) return false;
-  const opened: Vortex = { startedAt: performance.now(), centre: findCentre(), spin };
+  if (!canSwirl) return false;
+  const { left, top, width, height } = button.getBoundingClientRect();
+  const opened: Vortex = { startedAt: performance.now(), centre: { x: left + width / 2, y: top + height / 2 }, spin };
   vortex = opened;
   const root = document.documentElement;
   root.dataset.vortex = "";
+  button.animate({ rotate: ["0deg", `${spin * 720}deg`] }, { duration: VORTEX_MS, easing: "ease-in-out" });
   const taken = Array.from(document.querySelectorAll(LOOSE)).filter(onScreen);
   // Every path is measured before the first one starts.
   const inward = taken.map((element) => path(element, opened, true));

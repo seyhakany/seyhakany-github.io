@@ -81,7 +81,7 @@ function ThemeToggle() {
     <motion.button
       type="button"
       className={styles.toggle}
-      onClick={toggleTheme}
+      onClick={(event) => toggleTheme(event.currentTarget)}
       whileTap={{ scale: 0.9 }}
       aria-label={theme === "dark" ? text.toLight : text.toDark}
     >

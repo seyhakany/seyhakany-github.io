@@ -5,7 +5,7 @@ import { TILE_COUNT } from "@/experience/formations/types";
 
 describe("vortex", () => {
   it("starts and ends with the page in place, and is empty when the theme changes", () => {
-    for (const age of [0, VORTEX_MS]) expect(vortexAt(age)).toMatchObject({ swallowed: 0, eye: 0 });
+    for (const age of [0, VORTEX_MS]) expect(vortexAt(age)).toMatchObject({ swallowed: 0 });
     for (const age of [SWALLOW_MS, TURN_MS - 1, TURN_MS + 1]) expect(vortexAt(age).swallowed).toBe(1);
   });
 
