@@ -49,7 +49,7 @@ To add a project, add it to `src/content/portfolio.ts`. The page, camera and sce
 
 The SK mark is 21 points in `src/components/brand/geometry.json`. Every logo file, icon and 3D
 model comes from them, so change the points and run `yarn brand` (Node.js 22.18 or later) to
-rebuild `public/brand` and the icons in `src/app`. The renders in `public/brand/images` and
+rebuild `public/brand`, icons included. The renders in `public/brand/images` and
 `src/app/opengraph-image.png` are made separately and need replacing by hand.
 
 - `BrandMark` is the flat logo, and the one to use by default.

@@ -65,14 +65,25 @@ test("the guidelines page shows the flat mark without WebGL", async ({ page }) =
   await expect(page.getByRole("button", { name: "Chrome" })).toHaveCount(0);
 });
 
-test("icons and social image are linked and load", async ({ page }) => {
-  await page.goto("./");
-  for (const selector of ['link[rel="icon"]', 'link[rel="apple-touch-icon"]', 'link[rel="manifest"]']) {
-    for (const link of await page.locator(selector).all()) {
+test("every page has the favicon, Apple icon and manifest, and they load", async ({ page }) => {
+  for (const path of ["./", "./identity/", "./404.html"]) {
+    await page.goto(path);
+    for (const selector of [
+      'link[rel="icon"][href*="favicon.ico"]',
+      'link[rel="icon"][href*="favicon.svg"]',
+      'link[rel="apple-touch-icon"]',
+      'link[rel="manifest"]',
+    ]) {
+      const link = page.locator(selector);
+      await expect(link, `${selector} on ${path}`).toHaveCount(1);
       const href = new URL((await link.getAttribute("href"))!, page.url()).href;
       expect((await page.request.get(href)).status(), href).toBe(200);
     }
   }
+});
+
+test("the social image loads", async ({ page }) => {
+  await page.goto("./");
   const image = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!);
   expect(image.origin).toBe("https://seyhakany.github.io");
   expect((await page.request.get(new URL(image.pathname, page.url()).href)).status()).toBe(200);

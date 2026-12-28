@@ -1,5 +1,5 @@
 /** Writes the logo family to public/brand. Run: node scripts/brand/build-logos.mjs */
-import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { color, geometry, markPath, orbitBox, orbitPath } from "./lib.mjs";
 
@@ -133,13 +133,6 @@ images.forEach((image, i) => {
   header.writeUInt32LE(offset, at + 12);
   offset += image.length;
 });
-const ico = Buffer.concat([header, ...images]);
-writeFileSync(new URL("icons/favicon.ico", root), ico);
-
-/* Next.js links these from every page and adds the right base path. */
-const app = new URL("../../src/app/", import.meta.url);
-writeFileSync(new URL("favicon.ico", app), ico);
-writeFileSync(new URL("icon.svg", app), files["icons/favicon.svg"]);
-copyFileSync(new URL("icons/apple-touch-icon.png", root), new URL("apple-icon.png", app));
+writeFileSync(new URL("icons/favicon.ico", root), Buffer.concat([header, ...images]));
 
 console.log(`${Object.keys(files).length} SVG files and their raster exports written to public/brand`);

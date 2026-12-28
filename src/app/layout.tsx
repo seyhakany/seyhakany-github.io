@@ -15,6 +15,14 @@ export const metadata: Metadata = {
   title: { default: site.title, template: `%s | ${person.name}` },
   description: site.description,
   authors: [{ name: person.name, url: site.url }],
+  // Listed here because the favicon.ico file convention leaves the home page without a link to it.
+  icons: {
+    icon: [
+      { url: `${basePath}/brand/icons/favicon.ico`, sizes: "48x48", type: "image/x-icon" },
+      { url: `${basePath}/brand/icons/favicon.svg`, sizes: "any", type: "image/svg+xml" },
+    ],
+    apple: { url: `${basePath}/brand/icons/apple-touch-icon.png`, sizes: "180x180", type: "image/png" },
+  },
   referrer: "strict-origin-when-cross-origin",
 };
 
