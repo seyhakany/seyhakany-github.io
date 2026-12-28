@@ -1,7 +1,7 @@
 "use client";
 import type { PaletteMode } from "@mui/material";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import { createContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export const ThemeContext = createContext<{ theme: PaletteMode; setTheme: () => void }>({
   theme: "dark",
@@ -11,6 +11,10 @@ export const ThemeContext = createContext<{ theme: PaletteMode; setTheme: () => 
 const ThemeContextProvider = ({ children }: { children: ReactNode }) => {
   const [mode, setMode] = useState<PaletteMode>("dark");
   const theme = useMemo(() => createTheme({ palette: { mode } }), [mode]);
+  // Lets the version switch, which is shared with the new version, match the page.
+  useEffect(() => {
+    document.documentElement.dataset.theme = mode;
+  }, [mode]);
   const value = useMemo(
     () => ({
       theme: mode,

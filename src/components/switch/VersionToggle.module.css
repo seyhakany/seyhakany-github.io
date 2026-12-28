@@ -1,85 +1,182 @@
-/* Looks and sits the same on both versions, so it uses no colours from either design. */
+/* Looks and sits the same on both versions, so it only takes light or dark from the page. */
 .toggle {
+  --option: 5.25rem;
+  --gap: 0.125rem;
+  --inset: 0.25rem;
+  --tint: rgb(46 48 66 / 0.56);
+  --solid: #2b2d40;
+  --label: #ffffff;
+  --accent: #c9bfff;
+  --pill: rgb(0 0 0 / 0.34);
+  --shine: rgb(255 255 255 / 0.55);
+  --shine-soft: rgb(255 255 255 / 0.22);
+  --rim: rgb(0 0 0 / 0.4);
   position: fixed;
   bottom: max(1rem, env(safe-area-inset-bottom));
   left: 50%;
   z-index: 30;
   display: flex;
-  gap: 0.2rem;
-  padding: 0.3rem;
+  gap: var(--gap);
+  padding: var(--inset);
   border-radius: 2rem;
-  background: rgb(9 12 40 / 0.78);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
-  backdrop-filter: blur(16px) saturate(1.6);
-  box-shadow:
-    inset 1px 1px 0.5px rgb(255 255 255 / 0.45),
-    inset -1px -1px 0.5px rgb(255 255 255 / 0.18),
-    0 0.75rem 2rem -0.5rem rgb(2 4 20 / 0.6);
-  color: #ffffff;
+  box-shadow: 0 0 0 0.5px var(--rim), 0 0.5rem 1.75rem -0.5rem rgb(2 4 20 / 0.4);
+  color: var(--label);
   font: 600 0.9375rem/1 system-ui, sans-serif;
+  letter-spacing: -0.01em;
   transform: translateX(-50%);
+  transition: scale 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:global([data-theme="light"]) .toggle {
+  --tint: rgb(255 255 255 / 0.62);
+  --solid: #f7f7fb;
+  --label: #16182a;
+  --accent: #4f1fc9;
+  --pill: rgb(28 28 60 / 0.11);
+  --shine: rgb(255 255 255 / 1);
+  --shine-soft: rgb(255 255 255 / 0.55);
+  --rim: rgb(20 20 50 / 0.24);
+}
+
+.toggle[data-lifted] {
+  scale: 1.04;
+}
+
+/* Frosted enough to calm busy content, with a bright line where the edge catches light. */
+.glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--tint);
+  -webkit-backdrop-filter: blur(14px) saturate(1.8);
+  backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow:
+    inset 1px 1px 0.75px -0.25px var(--shine),
+    inset -1px -1px 0.75px -0.25px var(--shine),
+    inset 0 0 0.6rem var(--shine-soft);
+  pointer-events: none;
+}
+
+/* The selection: a quiet pill at rest, a clear lens above the labels while it is held. */
+.drop {
+  position: absolute;
+  top: var(--inset);
+  bottom: var(--inset);
+  left: var(--inset);
+  width: var(--option);
+  border-radius: 1.5rem;
+  background: var(--pill);
+  pointer-events: none;
+  transition:
+    translate 420ms cubic-bezier(0.3, 1.3, 0.5, 1),
+    scale 320ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    background-color 220ms,
+    box-shadow 220ms,
+    opacity 160ms;
+}
+
+.toggle[data-chosen="new"] .drop {
+  translate: calc(var(--option) + var(--gap)) 0;
+}
+
+.toggle[data-lifted] .drop {
+  z-index: 2;
+  scale: 1.14 1.3;
+  background: rgb(255 255 255 / 0.07);
+  box-shadow:
+    inset 1px 1.5px 1px -0.5px rgb(255 255 255 / 0.95),
+    inset -1px -1.5px 1px -0.5px rgb(255 255 255 / 0.7),
+    inset 0 0 0.5rem rgb(255 255 255 / 0.25),
+    0 0 0 0.5px rgb(0 0 0 / 0.18),
+    0 0.4rem 1rem -0.2rem rgb(2 4 20 / 0.4);
+}
+
+/* While a finger holds the lens it must not lag behind. */
+.drop[style*="translate"] {
+  transition: scale 320ms cubic-bezier(0.3, 1.6, 0.5, 1), background-color 220ms, box-shadow 220ms;
 }
 
 .option {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
-  min-width: 5.25rem;
+  width: var(--option);
   min-height: 2.75rem;
-  padding: 0 1rem;
   border-radius: 1.5rem;
-  color: #d5d9ea;
+  color: var(--label);
   text-decoration: none;
-  transition: background-color 180ms, color 180ms;
   white-space: nowrap;
+  cursor: pointer;
+  transition: color 200ms;
 }
 
-a.option:hover {
-  background: rgb(255 255 255 / 0.14);
-  color: #ffffff;
+.option[data-chosen] {
+  color: var(--accent);
 }
 
 a.option:focus-visible {
-  outline: 3px solid #22d3ee;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
-.current {
-  background: linear-gradient(120deg, #7038f5, #2f5ff0);
-  color: #ffffff;
+/* On slow devices the new version's scene sets this, because the blur is redrawn every frame. */
+:global([data-quality="low"]) .glass {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: var(--solid);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: var(--solid);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .toggle {
+    --tint: var(--solid);
+    --rim: currentColor;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--solid);
+  }
 }
 
 /* While scrolling down a phone only the other version's name stays, clear of the page's buttons. */
 @media (max-width: 899px) {
-  .toggle {
-    transition: gap 220ms, padding 220ms;
-  }
-
   .option {
-    max-width: 7rem;
     overflow: hidden;
-    transition: min-width 220ms, max-width 220ms, padding 220ms, opacity 160ms;
+    transition: color 200ms, width 220ms, opacity 160ms;
   }
 
   .toggle[data-compact]:not(:focus-within) {
-    gap: 0;
-    padding: 0.1rem;
-  }
-
-  .toggle[data-compact]:not(:focus-within) .option {
-    min-width: 4.25rem;
-    padding: 0 0.6rem;
+    --option: 4.25rem;
+    --gap: 0rem;
+    --inset: 0.1rem;
   }
 
   .toggle[data-compact]:not(:focus-within) .current {
-    min-width: 0;
-    max-width: 0;
-    padding: 0;
+    width: 0;
+    opacity: 0;
+  }
+
+  .toggle[data-compact]:not(:focus-within) .drop {
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .toggle,
+  .drop,
   .option {
     transition: none;
   }
