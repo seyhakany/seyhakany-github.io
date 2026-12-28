@@ -167,6 +167,48 @@ test("a 3D project screen turns when dragged and opens when tapped", async ({ pa
   await expect(dialog).toBeVisible();
 });
 
+/** Opens the page without movement, with one part of the scene in view. */
+async function openAt(page: Page, stage: number) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./new/");
+  await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
+  await page.evaluate((index) => {
+    document.querySelector(`[data-stage="${index}"]`)?.scrollIntoView({ block: "center", behavior: "instant" });
+  }, stage);
+  await page.waitForTimeout(1500);
+  const { width, height } = page.viewportSize()!;
+  return { wide: width >= 900, width, height };
+}
+
+test("the phone beside a project shows its mobile site", async ({ page }) => {
+  const { wide, width, height } = await openAt(page, 6);
+  await page.mouse.click(...(wide ? ([width * 0.08, height * 0.65] as const) : ([48, height * 0.38] as const)));
+  const dialog = page.getByRole("dialog", { name: "KhmerCare" });
+  await expect(dialog.getByRole("img", { name: "KhmerCare home page on a phone" })).toBeVisible();
+});
+
+test("a career step names its role when tapped", async ({ page }) => {
+  const { wide, width, height } = await openAt(page, 8);
+  const role = page.locator("[data-role-label]");
+  await expect(role).toHaveText("Lead web developer");
+  await page.mouse.click(...(wide ? ([width * 0.55, height * 0.68] as const) : ([width * 0.22, height * 0.38] as const)));
+  await expect(role).toHaveText("Intern");
+});
+
+test("a framework logo can be turned by hand", async ({ page }) => {
+  const { wide, width, height } = await openAt(page, 9);
+  const [x, y] = wide ? [width * 0.27, height * 0.5] : [width * 0.5, height * 0.3];
+  await page.mouse.move(x, y);
+  const shot = () => page.screenshot({ clip: { x: x - 100, y: y - 100, width: 200, height: 200 } });
+  const before = await shot();
+  await page.mouse.down();
+  await page.mouse.move(x + 90, y, { steps: 4 });
+  await expect(page.locator("html")).toHaveCSS("cursor", "grabbing");
+  expect((await shot()).equals(before)).toBe(false);
+  await page.mouse.up();
+  await expect(page.locator("html")).not.toHaveCSS("cursor", "grabbing");
+});
+
 test("the menu highlight can be dragged to another section", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./new/");

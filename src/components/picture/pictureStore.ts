@@ -1,14 +1,16 @@
 import { useSyncExternalStore } from "react";
 
-let open: string | null = null;
+type Picture = { project: string; kind: "screen" | "phone" };
+
+let open: Picture | null = null;
 const listeners = new Set<() => void>();
-const set = (id: string | null) => {
-  open = id;
+const set = (picture: Picture | null) => {
+  open = picture;
   for (const listener of listeners) listener();
 };
 
 /** Shows one project's picture large. Called from the page and from the 3D scene. */
-export const openPicture = (projectId: string) => set(projectId);
+export const openPicture = (project: string, kind: Picture["kind"] = "screen") => set({ project, kind });
 export const closePicture = () => set(null);
 
 export const useOpenPicture = () =>

@@ -8,8 +8,9 @@ import { closePicture, useOpenPicture } from "./pictureStore";
 
 /** A project's picture as large as the screen allows. */
 export function PictureDialog() {
-  const id = useOpenPicture();
-  const project = projects.find((candidate) => candidate.id === id);
+  const open = useOpenPicture();
+  const project = projects.find(({ id }) => id === open?.project);
+  const phone = open?.kind === "phone" ? project?.phoneScreenshot : undefined;
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -23,6 +24,7 @@ export function PictureDialog() {
     <dialog
       ref={dialog}
       className={styles.dialog}
+      data-phone={phone ? "" : undefined}
       aria-labelledby="picture-title"
       onClose={closePicture}
       // Everything inside has its own element, so only the backdrop is the dialog itself.
@@ -42,8 +44,14 @@ export function PictureDialog() {
           </div>
           <Image
             className={styles.picture}
-            src={project.screenshot ?? project.image}
-            alt={project.screenshot ? `${project.name} home page` : `${project.name} logo`}
+            src={phone ?? project.screenshot ?? project.image}
+            alt={
+              phone
+                ? `${project.name} home page on a phone`
+                : project.screenshot
+                  ? `${project.name} home page`
+                  : `${project.name} logo`
+            }
             data-logo={project.screenshot ? undefined : ""}
             sizes="90vw"
           />

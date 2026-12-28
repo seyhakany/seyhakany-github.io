@@ -2,6 +2,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NeutralToneMapping, PCFShadowMap } from "three";
+import styles from "./Experience.module.css";
 import { observeStages } from "./interaction/observeStages";
 import { FrameRateGuard } from "./quality/FrameRateGuard";
 import { detectTier, lowerTier, qualitySettings, type QualityTier } from "./quality/tiers";
@@ -11,6 +12,8 @@ import { Bloom } from "./scene/Bloom";
 import { Director } from "./scene/Director";
 import { Lighting } from "./scene/Lighting";
 import { Particles } from "./scene/Particles";
+import { Playthings } from "./scene/Playthings";
+import { ProjectPhones } from "./scene/ProjectPhones";
 import { ProjectScreens } from "./scene/ProjectScreens";
 import { Tiles } from "./scene/Tiles";
 import { STAGE_COUNT } from "./stages";
@@ -45,6 +48,7 @@ function SceneEvents({ runtime, theme, onReady, onLost }: Pick<SceneCanvasProps,
 }
 
 export default function SceneCanvas({ stage, theme, reducedMotion, onReady, onLost }: SceneCanvasProps) {
+  const labelRef = useRef<HTMLDivElement>(null);
   const [runtime] = useState(() => createRuntime(STAGE_COUNT));
   const [tier, setTier] = useState<QualityTier>(detectTier);
   const quality = qualitySettings[tier];
@@ -56,31 +60,40 @@ export default function SceneCanvas({ stage, theme, reducedMotion, onReady, onLo
   }, []);
   // Without movement the scene shows one still picture per section, drawn on demand.
   const still = reducedMotion || tooSlow;
+  useEffect(() => {
+    // Lets the page leave out hints about things that only happen in motion.
+    document.documentElement.toggleAttribute("data-still", still);
+  }, [still]);
 
   useEffect(() => {
     document.documentElement.dataset.quality = tier;
   }, [tier]);
 
   return (
-    <Canvas
-      aria-hidden
-      frameloop={still ? "demand" : "always"}
-      dpr={[1, quality.maxPixelRatio]}
-      shadows={{ enabled: quality.shadowMapSize > 0, type: PCFShadowMap }}
-      gl={{ antialias: tier !== "low", powerPreference: "high-performance", toneMapping: NeutralToneMapping }}
-      camera={{ fov: 32, near: 0.5, far: 60 }}
-      eventSource={document.documentElement}
-      eventPrefix="client"
-    >
-      <Director runtime={runtime} stage={stage} reducedMotion={still} />
-      <Backdrop runtime={runtime} theme={theme} still={still} />
-      <Lighting runtime={runtime} theme={theme} shadowMapSize={quality.shadowMapSize} />
-      <Tiles runtime={runtime} theme={theme} quality={quality} />
-      <ProjectScreens runtime={runtime} still={still} />
-      <Particles runtime={runtime} theme={theme} count={quality.particles} />
-      {quality.bloom && <Bloom enabled={theme === "dark"} />}
-      {!still && <FrameRateGuard onStruggling={reduceQuality} onHopeless={stopMovement} />}
-      <SceneEvents runtime={runtime} theme={theme} onReady={onReady} onLost={onLost} />
-    </Canvas>
+    <>
+      <Canvas
+        aria-hidden
+        frameloop={still ? "demand" : "always"}
+        dpr={[1, quality.maxPixelRatio]}
+        shadows={{ enabled: quality.shadowMapSize > 0, type: PCFShadowMap }}
+        gl={{ antialias: tier !== "low", powerPreference: "high-performance", toneMapping: NeutralToneMapping }}
+        camera={{ fov: 32, near: 0.5, far: 60 }}
+        eventSource={document.documentElement}
+        eventPrefix="client"
+      >
+        <Director runtime={runtime} stage={stage} reducedMotion={still} />
+        <Backdrop runtime={runtime} theme={theme} still={still} />
+        <Lighting runtime={runtime} theme={theme} shadowMapSize={quality.shadowMapSize} />
+        <Tiles runtime={runtime} theme={theme} quality={quality} />
+        <ProjectScreens runtime={runtime} still={still} />
+        <ProjectPhones runtime={runtime} still={still} />
+        <Playthings runtime={runtime} still={still} labelRef={labelRef} />
+        <Particles runtime={runtime} theme={theme} count={quality.particles} />
+        {quality.bloom && <Bloom enabled={theme === "dark"} />}
+        {!still && <FrameRateGuard onStruggling={reduceQuality} onHopeless={stopMovement} />}
+        <SceneEvents runtime={runtime} theme={theme} onReady={onReady} onLost={onLost} />
+      </Canvas>
+      <div ref={labelRef} className={styles.role} aria-hidden data-role-label />
+    </>
   );
 }

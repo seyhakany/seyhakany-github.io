@@ -38,6 +38,12 @@ export function rest(index: number, time: number, out: Tile) {
   paint(out, restColor);
 }
 
+/** Order of the frameworks in the content. */
+const [REACT, VUE, ANGULAR] = [0, 1, 2];
+
+/** Whole extra turns each ring makes per turn of the logo, so they line up again at the end. */
+const RING_TURNS = [0, 1, -2];
+
 const cyan = new Color("#58d3f7");
 const NUCLEUS = 96;
 const ORBIT = (TILE_COUNT - NUCLEUS) / 3;
@@ -45,8 +51,9 @@ const ORBIT = (TILE_COUNT - NUCLEUS) / 3;
 /** The React atom, with tiles travelling along its three orbits. */
 export const reactLogo: Formation = {
   surface: { kind: "wall", z: STUDIO_Z + 0.4 },
-  sample(index, { time }, out) {
-    const angle = sway(time);
+  sample(index, { time, spins }, out) {
+    const spin = spins[REACT].angle;
+    const angle = sway(time) + spin;
     if (index < NUCLEUS) {
       const t = (index + 0.5) / NUCLEUS;
       const latitude = Math.acos(1 - 2 * t);
@@ -68,7 +75,7 @@ export const reactLogo: Formation = {
     const orbit = Math.floor((index - NUCLEUS) / ORBIT);
     const step = (index - NUCLEUS) % ORBIT;
     const strand = step % 2;
-    const turn = ((step - strand) / ORBIT) * Math.PI * 2 + time * 0.12;
+    const turn = ((step - strand) / ORBIT) * Math.PI * 2 + time * 0.3;
     const tilt = (orbit * Math.PI) / 3;
     const x = Math.cos(turn) * (3.9 + strand * 0.22);
     const y = Math.sin(turn) * (1.42 + strand * 0.22);
@@ -77,7 +84,7 @@ export const reactLogo: Formation = {
       x * Math.cos(tilt) - y * Math.sin(tilt),
       x * Math.sin(tilt) + y * Math.cos(tilt),
       Math.sin(turn * 2 + orbit) * 0.35,
-      angle,
+      angle + spin * RING_TURNS[orbit],
     );
     out.width = 0.2;
     out.height = 0.2;
@@ -124,19 +131,19 @@ export function fillShapes(shapes: Shape[], width: number, height: number) {
   return { cell, cells };
 }
 
-function flatLogo(shapes: Shape[], width: number, height: number, worldHeight: number): Formation {
+function flatLogo(skill: number, shapes: Shape[], width: number, height: number, worldHeight: number): Formation {
   const { cell, cells } = fillShapes(shapes, width, height);
   const scale = worldHeight / height;
   return {
     surface: { kind: "wall", z: STUDIO_Z + 0.5 },
-    sample(index, { time }, out) {
+    sample(index, { time, spins }, out) {
       const tile = cells[index];
       if (!tile) {
         rest(index, time, out);
         return;
       }
       const { shape } = tile;
-      place(out, tile.x * scale, tile.y * scale, shape.depth / 2, sway(time));
+      place(out, tile.x * scale, tile.y * scale, shape.depth / 2, sway(time) + spins[skill].angle);
       out.width = cell * scale * 0.95;
       out.height = cell * scale * 0.95;
       out.depth = shape.depth;
@@ -146,6 +153,7 @@ function flatLogo(shapes: Shape[], width: number, height: number, worldHeight: n
 }
 
 export const vueLogo = flatLogo(
+  VUE,
   [
     { points: [[0, 0], [262, 0], [131, 227]], color: new Color("#42b883"), depth: 0.5 },
     { points: [[52, 0], [210, 0], [131, 136]], color: new Color("#4a6a96"), depth: 0.95 },
@@ -158,6 +166,7 @@ export const vueLogo = flatLogo(
 
 const shield: Point[] = [[94, 0], [187, 33], [173, 156], [94, 200], [14, 156], [0, 33]];
 export const angularLogo = flatLogo(
+  ANGULAR,
   [
     { points: shield, color: new Color("#dd0031"), depth: 0.5 },
     { points: [[94, 22], [152, 153], [130, 153], [118, 124], [69, 124], [57, 153], [35, 153]], color: new Color("#ffffff"), depth: 0.95 },

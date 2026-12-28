@@ -69,7 +69,10 @@ export function About() {
                   <MaskedText text={skill.name} />
                 </h3>
                 <Reveal>
-                  <p className={styles.year}>{skill.versions}</p>
+                  <p className={styles.year}>
+                    {skill.versions}
+                    {index === 0 && <span className={styles.hint}>Spin the logo</span>}
+                  </p>
                   <p className={styles.use}>{skill.description}</p>
                   <ul className={styles.tools} aria-label={`Used with ${skill.name}`}>
                     {skill.tools.map((tool) => (
@@ -144,6 +147,7 @@ function Career() {
           </li>
         ))}
       </ol>
+      <p className={`${styles.hint} ${styles.hintLine}`}>Tap a 3D step</p>
     </Reveal>
   );
 }

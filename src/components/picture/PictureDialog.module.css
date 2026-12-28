@@ -10,6 +10,11 @@
   color: var(--text);
 }
 
+.dialog[data-phone] {
+  width: min(90vw, 24rem, calc((100svh - 11rem) * 0.462));
+  min-width: 15rem;
+}
+
 .dialog::backdrop {
   background: rgb(4 6 26 / 0.72);
   -webkit-backdrop-filter: blur(10px);

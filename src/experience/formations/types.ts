@@ -24,6 +24,10 @@ export type FormationContext = {
   theme: ThemeName;
   focusX: number;
   focusZ: number;
+  /** How far each framework's logo has been turned by hand, in radians. */
+  spins: readonly { angle: number }[];
+  /** How far each career step is raised, from 0 to 1. */
+  steps: readonly number[];
 };
 
 export type Formation = {
