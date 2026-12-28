@@ -1,0 +1,56 @@
+.glass {
+  position: relative;
+  isolation: isolate;
+  box-shadow: 0 1rem 2.5rem -1rem rgb(2 4 20 / 0.45);
+}
+
+.filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.sheet,
+.glint {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* The tint alone is enough for readable text; the blur is an addition. */
+.sheet {
+  z-index: -2;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  /* Light caught by the upper left edge, and its echo on the opposite one. */
+  box-shadow:
+    inset 1px 1px 0.5px var(--glass-edge),
+    inset -1px -1px 0.5px var(--glass-echo),
+    inset 0 0 1.25rem var(--glass-depth);
+  transition: background-color 300ms;
+}
+
+.glint {
+  z-index: -1;
+}
+
+.content {
+  position: relative;
+}
+
+/* On slow devices the scene sets this, because the blur would be redrawn every frame. */
+:global([data-quality="low"]) .sheet {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: var(--glass-solid);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .sheet {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: var(--glass-solid);
+  }
+}

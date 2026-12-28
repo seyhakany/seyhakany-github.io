@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useId, useState } from "react";
 import { ActionLink } from "@/components/ui/ActionLink";
+import { Glass } from "@/components/ui/Glass";
 import { MaskedText, Reveal } from "@/components/ui/Reveal";
 import { projects, type Project } from "@/content/portfolio";
 import { FIRST_PROJECT } from "@/experience/stages";
@@ -26,28 +27,32 @@ function ProjectPanel({ project, index }: { project: Project; index: number }) {
   const side = index % 2 === 0 ? "left" : "right";
   return (
     <article className={styles.panel} data-stage={FIRST_PROJECT + index} data-side={side}>
-      <div className={styles.text} data-text>
-        <h3 className={styles.projectName}>
-          <MaskedText text={project.name} />
-        </h3>
-        <Reveal>
-          <Image
-            className={styles.preview}
-            src={project.image}
-            alt={`${project.name} logo`}
-            sizes="20rem"
-          />
-          <p className={styles.year}>{project.year}</p>
-          <p>{project.summary}</p>
-          {project.details && <Details>{project.details}</Details>}
-          {project.live && (
-            <div className={styles.actions}>
-              <ActionLink href={project.live} primary describes={project.name}>
-                Visit live site
-              </ActionLink>
-            </div>
-          )}
-        </Reveal>
+      <div className={styles.card} data-text>
+        <Glass>
+          <div className={styles.cardBody}>
+            <h3 className={styles.projectName}>
+              <MaskedText text={project.name} />
+            </h3>
+            <Reveal>
+              <Image
+                className={styles.preview}
+                src={project.image}
+                alt={`${project.name} logo`}
+                sizes="20rem"
+              />
+              <p className={styles.year}>{project.year}</p>
+              <p>{project.summary}</p>
+              {project.details && <Details>{project.details}</Details>}
+              {project.live && (
+                <div className={styles.actions}>
+                  <ActionLink href={project.live} primary describes={project.name}>
+                    Visit live site
+                  </ActionLink>
+                </div>
+              )}
+            </Reveal>
+          </div>
+        </Glass>
       </div>
     </article>
   );

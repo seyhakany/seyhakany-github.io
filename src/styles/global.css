@@ -4,7 +4,7 @@
   --blue: #2f6bff;
   --cyan: #22d3ee;
   --silver: #c6ccda;
-  --bar-height: 3.25rem;
+  --bar-height: 4.5rem;
   --gutter: clamp(1.25rem, 5vw, 5.5rem);
 }
 
@@ -12,11 +12,16 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --page: #070a20;
-  --bar: rgb(4 6 26 / 0.94);
+  --glass: rgb(9 12 40 / 0.66);
+  --glass-solid: #10153c;
+  --glass-edge: rgb(255 255 255 / 0.5);
+  --glass-echo: rgb(255 255 255 / 0.2);
+  --glass-depth: rgb(140 130 255 / 0.12);
+  --glass-glint: rgb(170 160 255 / 0.16);
   --text: #ffffff;
   --text-soft: #c6ccda;
-  --surface: #1a2050;
-  --surface-strong: #262e6e;
+  --surface: rgb(198 204 255 / 0.14);
+  --surface-strong: rgb(198 204 255 / 0.24);
   --veil: rgb(7 10 32 / 0.72);
   --focus: var(--cyan);
 }
@@ -25,11 +30,16 @@
   color-scheme: light;
   --silver: #8b94a8;
   --page: #e4e7f6;
-  --bar: rgb(255 255 255 / 0.94);
+  --glass: rgb(248 249 255 / 0.68);
+  --glass-solid: #f8f9ff;
+  --glass-edge: rgb(255 255 255 / 1);
+  --glass-echo: rgb(112 56 245 / 0.18);
+  --glass-depth: rgb(255 255 255 / 0.6);
+  --glass-glint: rgb(255 255 255 / 0.7);
   --text: #0a0f2e;
   --text-soft: #434b6b;
-  --surface: #ffffff;
-  --surface-strong: #dcdff6;
+  --surface: rgb(255 255 255 / 0.75);
+  --surface-strong: rgb(112 56 245 / 0.14);
   --veil: rgb(238 240 250 / 0.78);
   --focus: var(--purple);
 }
@@ -42,7 +52,7 @@
 
 html {
   scroll-behavior: smooth;
-  scrollbar-color: var(--surface-strong) var(--page);
+  scrollbar-color: var(--purple) var(--page);
   text-size-adjust: 100%;
 }
 

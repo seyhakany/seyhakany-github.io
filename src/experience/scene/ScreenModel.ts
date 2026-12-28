@@ -29,7 +29,7 @@ export class ScreenParts {
   readonly body = new RoundedBoxGeometry(5.6, 4, 0.3, 4, 0.14);
   readonly face = new PlaneGeometry(5.3, 3.3125);
   readonly dots = createDotsGeometry();
-  readonly bodyMaterial = new MeshStandardMaterial({ color: "#c6ccda", metalness: 0.6, roughness: 0.28 });
+  readonly bodyMaterial = new MeshStandardMaterial({ color: "#c6ccda", metalness: 0.35, roughness: 0.45 });
   readonly dotsMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.25 });
 
   dispose() {
