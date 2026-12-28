@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import glass from "@/components/ui/Glass.module.css";
 import { LensFilter, useLens } from "@/components/ui/Lens";
+import { useGlassDrag } from "@/components/ui/useGlassDrag";
 import { classicHref, newVersionHref } from "@/content/site";
 import styles from "./VersionToggle.module.css";
-import { useGlassDrag } from "./useGlassDrag";
 
 const versions = [
   { id: "classic", label: "Classic", name: "Classic version", href: classicHref },
@@ -50,11 +51,13 @@ export function VersionToggle({ current }: { current: VersionId }) {
   const [chosen, setChosen] = useState(current);
   const { lifted, handlers } = useGlassDrag({
     drop,
+    items: () => Array.from(bar.current?.querySelectorAll<HTMLElement>("[data-option]") ?? []),
     chosen: versions.findIndex(({ id }) => id === chosen),
     onHover: (index) => setChosen(versions[index].id),
     onDrop: (index) => {
       if (versions[index].id !== current) link.current?.click();
     },
+    onCancel: () => setChosen(current),
   });
 
   // The browser's Back button can bring this page back as it was left.
@@ -88,7 +91,8 @@ export function VersionToggle({ current }: { current: VersionId }) {
       />
       <span
         ref={drop}
-        className={styles.drop}
+        className={`${styles.drop} ${glass.lens}`}
+        data-lifted={lifted || undefined}
         style={lifted && dropLens ? { backdropFilter: `url("#${dropFilter}")` } : undefined}
         aria-hidden
       />
@@ -97,6 +101,7 @@ export function VersionToggle({ current }: { current: VersionId }) {
           <span
             key={id}
             className={`${styles.option} ${styles.current}`}
+            data-option
             data-chosen={id === chosen || undefined}
             aria-current="page"
           >
@@ -107,6 +112,7 @@ export function VersionToggle({ current }: { current: VersionId }) {
             key={id}
             ref={link}
             className={styles.option}
+            data-option
             data-chosen={id === chosen || undefined}
             href={href}
             aria-label={name}

@@ -144,7 +144,7 @@ export type Skill = {
   versions: string;
   /** Libraries and frameworks used with it. */
   tools: string[];
-  level: "High" | "Medium" | "Low";
+  /** What it was used for. */
   description: string;
   image: StaticImageData;
 };
@@ -155,7 +155,6 @@ export const skills: Skill[] = [
     name: "React",
     versions: "React 16 and later",
     tools: ["Next.js", "Redux Toolkit", "Material UI", "TypeScript"],
-    level: "High",
     description: "Used on a lot of projects.",
     image: reactLogo,
   },
@@ -164,7 +163,6 @@ export const skills: Skill[] = [
     name: "Vue",
     versions: "Vue 2",
     tools: ["Nuxt", "Vuex"],
-    level: "Medium",
     description: "Used on a project for a US client.",
     image: vueLogo,
   },
@@ -173,7 +171,6 @@ export const skills: Skill[] = [
     name: "Angular",
     versions: "Angular 6",
     tools: ["NgRx", "Bootstrap"],
-    level: "Low",
     description: "Used to maintain an existing web application.",
     image: angularLogo,
   },

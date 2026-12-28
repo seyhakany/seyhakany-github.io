@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { ActionLink } from "@/components/ui/ActionLink";
+import { CopyEmail } from "@/components/ui/CopyEmail";
 import { MaskedText, Reveal } from "@/components/ui/Reveal";
 import { person } from "@/content/portfolio";
 import { resumeHref } from "@/content/site";
@@ -13,7 +14,7 @@ export function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-title"
-      className={styles.panel}
+      className={`${styles.panel} ${styles.contact}`}
       data-stage={CONTACT}
       data-side="left"
     >
@@ -27,6 +28,7 @@ export function Contact() {
             <ActionLink href={`mailto:${person.email}`} primary>
               Email me
             </ActionLink>
+            <CopyEmail email={person.email} />
             <ActionLink href={person.links.linkedIn}>LinkedIn</ActionLink>
             <ActionLink href={resumeHref}>Résumé</ActionLink>
             <ActionLink href={person.links.github}>GitHub</ActionLink>

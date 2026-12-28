@@ -54,3 +54,20 @@
     background: var(--glass-solid);
   }
 }
+
+/* A highlight that is a quiet pill at rest and a clear lens above its row while it is held. */
+.lens {
+  position: absolute;
+  pointer-events: none;
+}
+
+.lens[data-lifted] {
+  z-index: 2;
+  background: rgb(255 255 255 / 0.07);
+  box-shadow:
+    inset 1px 1.5px 1px -0.5px rgb(255 255 255 / 0.95),
+    inset -1px -1.5px 1px -0.5px rgb(255 255 255 / 0.7),
+    inset 0 0 0.5rem rgb(255 255 255 / 0.25),
+    0 0 0 0.5px rgb(0 0 0 / 0.18),
+    0 0.4rem 1rem -0.2rem rgb(2 4 20 / 0.4);
+}

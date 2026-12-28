@@ -1,28 +1,15 @@
 "use client";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "motion/react";
-import { useState } from "react";
+import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { BrandMark } from "@/components/brand/BrandMark";
-import { useStage } from "@/components/StageProvider";
-import { useTheme } from "@/components/ThemeProvider";
+import { toggleTheme, useThemeName } from "@/components/theme/themeStore";
 import { Glass } from "@/components/ui/Glass";
-import { navigation, type NavigationId } from "@/content/site";
-import { ABOUT, CONTACT, FIRST_PROJECT } from "@/experience/stages";
+import { SectionNav } from "./SectionNav";
 import styles from "./TitleBar.module.css";
-
-function sectionAt(stage: number): NavigationId {
-  if (stage < FIRST_PROJECT - 0.5) return "home";
-  if (stage < ABOUT - 0.5) return "projects";
-  if (stage < CONTACT - 0.5) return "about";
-  return "contact";
-}
 
 /** Floating glass navigation. Its coloured dots echo the window buttons in the scene. */
 export function TitleBar() {
-  const stage = useStage();
-  const [active, setActive] = useState<NavigationId>("home");
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 34 });
-  useMotionValueEvent(stage, "change", (value) => setActive(sectionAt(value)));
 
   return (
     <motion.header
@@ -39,27 +26,7 @@ export function TitleBar() {
               <BrandMark />
             </span>
           </a>
-          <ul className={styles.list}>
-            {navigation.map(({ id, label, color }) => (
-              <li key={id} data-section={id}>
-                <a
-                  href={`#${id}`}
-                  className={styles.link}
-                  aria-current={active === id ? "true" : undefined}
-                >
-                  {active === id && (
-                    <motion.span
-                      layoutId="active-section"
-                      className={styles.indicator}
-                      transition={{ type: "spring", stiffness: 380, damping: 34 }}
-                    />
-                  )}
-                  <span className={styles.dot} style={{ background: color }} />
-                  <span className={styles.label}>{label}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <SectionNav />
         </nav>
       </Glass>
       <Glass radius={26} bezel={14}>
@@ -77,7 +44,7 @@ const icons = {
 };
 
 function ThemeToggle() {
-  const { theme, toggleTheme } = useTheme();
+  const theme = useThemeName();
   return (
     <motion.button
       type="button"

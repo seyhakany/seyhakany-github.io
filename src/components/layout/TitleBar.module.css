@@ -44,6 +44,7 @@
 
 .link {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -55,11 +56,40 @@
   text-decoration: none;
 }
 
+.sections {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .indicator {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
+  top: 0.35rem;
+  bottom: 0.35rem;
+  left: 0;
+  border-radius: 1.25rem;
   background: var(--surface-strong);
+  translate: var(--x, 0) 0;
+  transition:
+    translate 420ms cubic-bezier(0.3, 1.25, 0.5, 1),
+    width 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 320ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    background-color 220ms,
+    box-shadow 220ms,
+    opacity 160ms;
+}
+
+.indicator[data-lifted] {
+  scale: 1.1 1.28;
+}
+
+/* While a finger holds the lens it must not lag behind. */
+.indicator[style*="translate"] {
+  transition:
+    width 200ms,
+    scale 320ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    background-color 220ms,
+    box-shadow 220ms;
 }
 
 .dot {

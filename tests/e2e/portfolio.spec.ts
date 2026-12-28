@@ -109,6 +109,79 @@ test("the project menu jumps to a project and marks it", async ({ page }) => {
   await expect(menu.getByRole("link", { name: "KhmerCare" })).not.toBeInViewport();
 });
 
+test("the email address can be copied in both versions", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const path of ["./new/", "./"]) {
+    await page.goto(path);
+    await page.evaluate(() => navigator.clipboard.writeText(""));
+    await page.getByRole("button", { name: "Copy email" }).click();
+    await expect(page.getByRole("button", { name: "Email copied" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^\S+@\S+$/);
+  }
+});
+
+test("the chosen theme carries over to the other version", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./new/");
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await page.getByRole("link", { name: "Classic version" }).click();
+  await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeVisible();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await page.getByRole("link", { name: "New version" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
+});
+
+test("a project picture opens large and closes again", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./new/");
+  await page.getByRole("button", { name: "Larger picture of KhmerCare" }).click();
+  const dialog = page.getByRole("dialog", { name: "KhmerCare" });
+  await expect(dialog.getByRole("img", { name: "KhmerCare home page" })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).include("dialog").analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name: "Larger picture of KhmerCare" })).toBeFocused();
+});
+
+test("a 3D project screen turns when dragged and opens when tapped", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./new/");
+  await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
+  await page.evaluate(() => document.getElementById("projects")?.scrollIntoView());
+  await page.waitForTimeout(1500);
+  const { width, height } = page.viewportSize()!;
+  const [x, y] = width >= 900 ? [width * 0.72, height * 0.5] : [width * 0.5, height * 0.3];
+  const dialog = page.getByRole("dialog", { name: "Pathmazing Academy" });
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 80, y, { steps: 4 });
+  await expect(page.locator("html")).toHaveCSS("cursor", "grabbing");
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  await expect(dialog).toBeHidden();
+  await page.mouse.click(x, y);
+  await expect(dialog).toBeVisible();
+});
+
+test("the menu highlight can be dragged to another section", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./new/");
+  const menu = page.getByRole("navigation", { name: "Main" });
+  await menu.getByRole("link", { name: "Projects" }).click();
+  await expect(menu.getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "true");
+  const from = (await menu.getByRole("link", { name: "Projects" }).boundingBox())!;
+  const to = (await menu.getByRole("link", { name: "Contact" }).boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + 20, { steps: 6 });
+  await page.mouse.up();
+  await expect(menu.getByRole("link", { name: "Contact" })).toHaveAttribute("aria-current", "true");
+});
+
 test("links open safely and lead somewhere", async ({ page, request }) => {
   await page.goto("./new/");
   const external = page.locator('a[target="_blank"]');
