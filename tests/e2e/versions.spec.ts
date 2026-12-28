@@ -40,7 +40,7 @@ test("switches from the classic version to the new one and back with a page turn
   await page.waitForTimeout(1500);
   await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Classic version" }).click();
-  await expect(page.getByText("Something Awesome Is Coming")).toBeVisible();
+  await expect(page.getByRole("link", { name: "See the new version" })).toBeVisible();
   await expect.poll(() => turns).toEqual([[], ["turn-away", "turn-in"], ["turn-away", "turn-in"]]);
   expect(problems).toEqual([]);
 });

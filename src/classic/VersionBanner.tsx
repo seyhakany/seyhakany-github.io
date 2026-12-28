@@ -15,10 +15,7 @@ const StyledGradient = styled("div")({
   minHeight: "50px",
   padding: "7px 16px",
   fontWeight: "bold",
-  fontSize: "20px",
   display: "flex",
-  flexWrap: "wrap",
-  gap: "8px 20px",
   justifyContent: "center",
   alignItems: "center",
   color: "white",
@@ -41,11 +38,10 @@ const StyledSwitch = styled("a")({
 
 const ArvoFont = Arvo({ subsets: ["latin"], weight: "400" });
 
-const ComingSoonHeader = () => (
+const VersionBanner = () => (
   <StyledGradient className={ArvoFont.className}>
-    Something Awesome Is Coming...
     <StyledSwitch href={newVersionHref}>See the new version</StyledSwitch>
   </StyledGradient>
 );
 
-export default ComingSoonHeader;
+export default VersionBanner;
