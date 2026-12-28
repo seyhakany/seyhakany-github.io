@@ -1,9 +1,9 @@
 "use client";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useState } from "react";
-import { Camera, Color, FramebufferTexture, Mesh, PlaneGeometry, Vector2, Vector3, type WebGLRenderer } from "three";
+import { Camera, Color, FramebufferTexture, Mesh, PlaneGeometry, Vector2, type WebGLRenderer } from "three";
 import { setCanGreet } from "@/components/language/greeting";
-import { currentVortex, setVortexScene, type Vortex } from "@/components/theme/vortex";
+import { currentVortex, setCanSwirl, type Vortex } from "@/components/theme/vortex";
 import { vortexAt } from "../animation/vortex";
 import { createVortexMaterial } from "../materials/vortex";
 import { sampleBackdrop } from "../palette";
@@ -27,7 +27,8 @@ class SwirlView {
   }
 
   render(gl: WebGLRenderer, vortex: Vortex, runtime: Runtime, width: number, height: number) {
-        const { swallowed, eye, turned, inward } = vortexAt(performance.now() - vortex.startedAt);
+        const age = performance.now() - vortex.startedAt;
+    const { swallowed, inward } = vortexAt(age);
     gl.getDrawingBufferSize(this.size);
     if (this.picture?.image.width !== this.size.x || this.picture.image.height !== this.size.y) {
       this.picture?.dispose();
@@ -42,9 +43,7 @@ class SwirlView {
     uniforms.uTop.value.copy(this.sky.top);
     uniforms.uHorizon.value.copy(this.sky.horizon);
     uniforms.uSwallowed.value = swallowed;
-    uniforms.uEye.value = eye;
-    uniforms.uTurned.value = turned;
-    uniforms.uSpin.value = vortex.spin;
+    uniforms.uTime.value = age / 1000;
     uniforms.uTwist.value = inward ? vortex.spin : -vortex.spin;
     gl.render(this.mesh, this.camera);
   }
@@ -72,24 +71,18 @@ type Props = {
 export function Swirl({ runtime, still, draws }: Props) {
   const [view] = useState(() => new SwirlView());
   const gl = useThree((state) => state.gl);
-  const get = useThree((state) => state.get);
 
   useEffect(() => () => view.dispose(), [view]);
   useEffect(() => {
     if (still) return;
     view.prepare(gl);
-    const point = new Vector3();
-    setVortexScene(() => {
-      const { camera, size } = get();
-      point.set(runtime.focus.x, runtime.focus.y, runtime.focus.z).project(camera);
-      return { x: (point.x * 0.5 + 0.5) * size.width, y: (0.5 - point.y * 0.5) * size.height };
-    });
+    setCanSwirl(true);
     setCanGreet(true);
     return () => {
-      setVortexScene(null);
+      setCanSwirl(false);
       setCanGreet(false);
     };
-  }, [get, gl, runtime, still, view]);
+  }, [gl, still, view]);
 
   // After the scene and its glow have been drawn.
   useFrame(({ scene, camera, size }) => {

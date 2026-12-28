@@ -22,11 +22,11 @@ function setTheme(next: ThemeName) {
   for (const listener of listeners) listener();
 }
 
-/** Changes the theme inside a vortex where the 3D scene can draw one, and at once elsewhere. */
-export function toggleTheme() {
+/** Changes the theme inside a vortex that starts at the button where the 3D scene can draw one, and at once elsewhere. */
+export function toggleTheme(button?: Element) {
   const next = current() === "dark" ? "light" : "dark";
   const change = () => setTheme(next);
-  if (!throughVortex(next === "light" ? 1 : -1, change)) change();
+  if (!button || !throughVortex(button, next === "light" ? 1 : -1, change)) change();
 }
 
 /** The theme on the html element, which both versions share. */
