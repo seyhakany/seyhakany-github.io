@@ -27,7 +27,7 @@ async function scrollThrough(page: Page) {
 
 test("loads and survives a full scroll in both directions without errors", async ({ page }) => {
   const problems = watchProblems(page);
-  await page.goto("./");
+  await page.goto("./new/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Seyhakany Chheng");
   await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
   await scrollThrough(page);
@@ -42,7 +42,7 @@ test("shows the complete page when WebGL is unavailable", async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
-  await page.goto("./");
+  await page.goto("./new/");
   await expect.poll(() => sceneState(page)).toBe("unavailable");
   await expect(page.locator("canvas")).toHaveCount(0);
   await page.getByRole("heading", { name: "KhmerCare" }).scrollIntoViewIfNeeded();
@@ -51,7 +51,7 @@ test("shows the complete page when WebGL is unavailable", async ({ page }) => {
 });
 
 test("falls back when the graphics context is lost", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./new/");
   await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
   await page.evaluate(() => {
     const canvas = document.querySelector("canvas");
@@ -70,7 +70,7 @@ test("draws only when needed for people who prefer reduced motion", async ({ pag
     };
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./");
+  await page.goto("./new/");
   await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
   const draws = () => page.evaluate(() => (window as unknown as { draws: number }).draws);
   await page.waitForTimeout(1500);
@@ -83,7 +83,7 @@ test("draws only when needed for people who prefer reduced motion", async ({ pag
 });
 
 test("navigation, theme and details work from the keyboard", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./new/");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.getByRole("button", { name: "Switch to light theme" }).press("Enter");
@@ -96,7 +96,7 @@ test("navigation, theme and details work from the keyboard", async ({ page }) =>
 });
 
 test("links open safely and lead somewhere", async ({ page, request }) => {
-  await page.goto("./");
+  await page.goto("./new/");
   const external = page.locator('a[target="_blank"]');
   expect(await external.count()).toBeGreaterThan(5);
   for (const link of await external.all()) {
@@ -110,7 +110,7 @@ test("links open safely and lead somewhere", async ({ page, request }) => {
 test("fits the screen without sideways scrolling", async ({ page }) => {
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("./");
+    await page.goto("./new/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
@@ -118,7 +118,7 @@ test("fits the screen without sideways scrolling", async ({ page }) => {
 for (const theme of ["dark", "light"]) {
   test(`has no detectable accessibility problems in the ${theme} theme`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("./");
+    await page.goto("./new/");
     if (theme === "light") await page.getByRole("button", { name: "Switch to light theme" }).click();
     await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
     await page.addStyleTag({ content: "[data-reveal]{opacity:1!important;transform:none!important}" });
