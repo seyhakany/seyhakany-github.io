@@ -1,7 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import type { ThemeName } from "@/experience/runtime";
-import { throughBlackHole } from "./blackHole";
+import { throughVortex } from "./vortex";
 import { THEME_KEY } from "./themeScript";
 
 const listeners = new Set<() => void>();
@@ -22,11 +22,11 @@ function setTheme(next: ThemeName) {
   for (const listener of listeners) listener();
 }
 
-/** Changes the theme inside a black hole where the 3D scene can draw one, and at once elsewhere. */
+/** Changes the theme inside a vortex where the 3D scene can draw one, and at once elsewhere. */
 export function toggleTheme() {
   const next = current() === "dark" ? "light" : "dark";
   const change = () => setTheme(next);
-  if (!throughBlackHole(next === "light" ? 1 : -1, change)) change();
+  if (!throughVortex(next === "light" ? 1 : -1, change)) change();
 }
 
 /** The theme on the html element, which both versions share. */

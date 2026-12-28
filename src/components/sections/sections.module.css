@@ -91,7 +91,7 @@
   transition: opacity 500ms;
 }
 
-:global([data-hole]) :is(.text, .heroText)::before {
+:global([data-vortex]) :is(.text, .heroText)::before {
   opacity: 0;
 }
 

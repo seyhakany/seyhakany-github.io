@@ -240,7 +240,7 @@ for (const way of ["button", "iPhone"]) {
   });
 }
 
-test("the page comes back whole after the black hole and after a change of language", async ({ page }) => {
+test("the page comes back whole after the vortex and after a change of language", async ({ page }) => {
   const problems = watchProblems(page);
   await page.goto("./new/");
   await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
@@ -248,7 +248,7 @@ test("the page comes back whole after the black hole and after a change of langu
   const place = await title.boundingBox();
   await page.getByRole("button", { name: "Switch to light theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator("html")).not.toHaveAttribute("data-hole");
+  await expect(page.locator("html")).not.toHaveAttribute("data-vortex");
   await expect.poll(() => title.boundingBox()).toEqual(place);
   await page.locator("header button[lang=km]").click();
   await expect(page.locator("html")).toHaveAttribute("lang", "km");

@@ -2,7 +2,7 @@
 import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useContent } from "@/components/language/languageStore";
-import { currentHole } from "@/components/theme/blackHole";
+import { currentVortex } from "@/components/theme/vortex";
 import styles from "./Snow.module.css";
 import { SnowField } from "./SnowField";
 import { createShakeDetector, seasonAt } from "./season";
@@ -115,7 +115,7 @@ function Snowfall() {
       last = now;
       // Hidden behind a project's page, or on a device that already struggles with the scene.
       if (root.hasAttribute("data-still") || document.querySelector("dialog[open]")) return;
-      field.update(delta, root.dataset.theme === "light", currentHole());
+      field.update(delta, root.dataset.theme === "light", currentVortex());
     });
     return () => {
       cancelAnimationFrame(frame);

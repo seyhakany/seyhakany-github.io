@@ -1,4 +1,4 @@
-import type { Hole } from "@/components/theme/blackHole";
+import type { Vortex } from "@/components/theme/vortex";
 import { clamp, hash, smoothstep } from "@/experience/math";
 
 /** Width of one column of settled snow, in pixels. */
@@ -140,8 +140,8 @@ export class SnowField {
     this.wind = 900;
   }
 
-  /** Draws the snow in the air around the black hole and into it. */
-  private fallIn({ centre, spin }: Hole, delta: number) {
+  /** Draws the snow in the air around the vortex and into it. */
+  private fallIn({ centre, spin }: Vortex, delta: number) {
     this.shake();
     for (const flake of this.flakes) {
       const dx = centre.x - flake.x;
@@ -157,10 +157,10 @@ export class SnowField {
     }
   }
 
-  update(delta: number, light: boolean, hole: Hole | null) {
+  update(delta: number, light: boolean, vortex: Vortex | null) {
     this.time += delta;
     this.measure();
-    if (hole) this.fallIn(hole, delta);
+    if (vortex) this.fallIn(vortex, delta);
     this.wind *= Math.exp(-delta * 3.2);
     const piles = Array.from(this.piles.values()).filter(this.visible);
 
