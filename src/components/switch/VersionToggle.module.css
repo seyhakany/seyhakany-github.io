@@ -30,6 +30,7 @@
   color: #d5d9ea;
   text-decoration: none;
   transition: background-color 180ms, color 180ms;
+  white-space: nowrap;
 }
 
 a.option:hover {
@@ -45,4 +46,41 @@ a.option:focus-visible {
 .current {
   background: linear-gradient(120deg, #7038f5, #2f5ff0);
   color: #ffffff;
+}
+
+/* While scrolling down a phone only the other version's name stays, clear of the page's buttons. */
+@media (max-width: 899px) {
+  .toggle {
+    transition: gap 220ms, padding 220ms;
+  }
+
+  .option {
+    max-width: 7rem;
+    overflow: hidden;
+    transition: min-width 220ms, max-width 220ms, padding 220ms, opacity 160ms;
+  }
+
+  .toggle[data-compact]:not(:focus-within) {
+    gap: 0;
+    padding: 0.1rem;
+  }
+
+  .toggle[data-compact]:not(:focus-within) .option {
+    min-width: 4.25rem;
+    padding: 0 0.6rem;
+  }
+
+  .toggle[data-compact]:not(:focus-within) .current {
+    min-width: 0;
+    max-width: 0;
+    padding: 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle,
+  .option {
+    transition: none;
+  }
 }

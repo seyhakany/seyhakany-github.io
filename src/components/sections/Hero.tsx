@@ -24,6 +24,11 @@ export function Hero() {
         <motion.p className={styles.role} {...enter(0.3)}>
           {person.role} building interfaces piece by piece.
         </motion.p>
+        <motion.ul className={styles.heroFacts} {...enter(0.36)}>
+          {person.facts.map((fact) => (
+            <li key={fact}>{fact}</li>
+          ))}
+        </motion.ul>
         <motion.div className={styles.actions} {...enter(0.42)}>
           <ActionLink href={resumeHref} primary>
             View résumé

@@ -73,6 +73,21 @@ test("keeps the switch in the same place on both versions", async ({ page }) => 
   expect(Math.abs(modern!.y - classic!.y)).toBeLessThan(1);
 });
 
+test("the switch shrinks on phones while scrolling down and returns on the way up", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const phone = page.viewportSize()!.width < 900;
+  for (const path of ["./", "./new/"]) {
+    await page.goto(path);
+    const width = async () => Math.round((await switchOf(page).boundingBox())!.width);
+    const full = await width();
+    await page.evaluate(() => window.scrollTo(0, 600));
+    if (phone) await expect.poll(width).toBeLessThan(full * 0.6);
+    else expect(await width()).toBe(full);
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await expect.poll(width).toBe(full);
+  }
+});
+
 test("the classic version works as before", async ({ page, request }) => {
   await page.goto("./");
   await expect(page.locator("#project h2")).toHaveCount(7);

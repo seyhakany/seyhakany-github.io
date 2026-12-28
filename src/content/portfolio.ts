@@ -17,6 +17,8 @@ export const person = {
   role: "Lead web developer",
   summary:
     "Meticulous web developer with over 7 years of front-end experience and a passion for responsive website design.",
+  /** Shown under the name, for visitors who only read the first screen. */
+  facts: ["7+ years", "React and Next.js", "Phnom Penh"],
   email: "seyhakany8@gmail.com",
   links: {
     linkedIn: "https://www.linkedin.com/in/chheng-seyhakany-1975a814a",

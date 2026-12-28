@@ -12,7 +12,9 @@ import styles from "./sections.module.css";
 export function About() {
   return (
     <section id="about" aria-labelledby="about-title">
-      <div className={styles.panel} data-stage={ABOUT} data-side="left">
+      <div className={styles.panel} data-side="left">
+        {/* On phones the scene rests at the top of this long panel, before the cards cover the steps. */}
+        <div className={styles.openingScreen} data-stage={ABOUT} />
         <div className={`${styles.card} ${styles.bento}`} data-text>
           <Glass className={styles.wide}>
             <div className={styles.introduction}>
