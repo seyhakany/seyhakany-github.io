@@ -1,9 +1,8 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
 import type { Project } from "@/content/portfolio";
-import { hash } from "../math";
 
-const WIDTH = 960;
-const HEIGHT = 600;
+const WIDTH = 1280;
+const HEIGHT = 800;
 
 function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
@@ -14,40 +13,45 @@ function loadImage(src: string) {
   });
 }
 
-/** Draws a project's logo above a skyline of tiles in the project's own colours. */
+/** Shows the live site, or the project's logo in a glow of its own colours when there is no picture. */
 export async function createScreenTexture(project: Project, anisotropy: number) {
-  const image = await loadImage(project.image.src);
+  const picture = project.screenshot ?? project.image;
+  const image = await loadImage(picture.src);
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("2D canvas is unavailable");
-  context.fillStyle = "#ffffff";
-  context.fillRect(0, 0, WIDTH, HEIGHT);
-
-  const cell = 40;
-  const seed = project.id.length * 97;
-  for (let column = 0; column < WIDTH / cell; column += 1) {
-    const height = 1 + Math.floor(hash(seed + column) * 3);
-    for (let row = 0; row < height; row += 1) {
-      const pick = hash(seed + column * 31 + row * 7);
-      context.globalAlpha = 0.35 + 0.65 * hash(seed + column * 13 + row);
-      context.fillStyle = project.colors[pick > 0.78 ? 1 : 0];
-      context.fillRect(column * cell + 1, HEIGHT - (row + 1) * cell + 1, cell - 2, cell - 2);
-    }
-  }
-  context.globalAlpha = 1;
-
-  const { width, height } = project.image;
-  const scale = Math.min(620 / width, 380 / height);
   context.imageSmoothingQuality = "high";
-  context.drawImage(
-    image,
-    (WIDTH - width * scale) / 2,
-    (HEIGHT - 80 - height * scale) / 2,
-    width * scale,
-    height * scale,
-  );
+
+  if (project.screenshot) {
+    context.drawImage(image, 0, 0, WIDTH, HEIGHT);
+  } else {
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, WIDTH, HEIGHT);
+    const corners = [
+      [0, HEIGHT],
+      [WIDTH, 0],
+    ];
+    corners.forEach(([x, y], index) => {
+      const glow = context.createRadialGradient(x, y, 0, x, y, WIDTH * 0.62);
+      glow.addColorStop(0, project.colors[index]);
+      glow.addColorStop(1, `${project.colors[index]}00`);
+      context.globalAlpha = 0.6;
+      context.fillStyle = glow;
+      context.fillRect(0, 0, WIDTH, HEIGHT);
+    });
+    context.globalAlpha = 1;
+    const { width, height } = picture;
+    const scale = Math.min(820 / width, 500 / height);
+    context.drawImage(
+      image,
+      (WIDTH - width * scale) / 2,
+      (HEIGHT - height * scale) / 2,
+      width * scale,
+      height * scale,
+    );
+  }
 
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;

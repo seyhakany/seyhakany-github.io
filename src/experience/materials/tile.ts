@@ -6,7 +6,14 @@ import { MeshPhysicalMaterial, MeshStandardMaterial } from "three";
  */
 export function createTileMaterial(options: { clearcoat: boolean }) {
   const material = options.clearcoat
-    ? new MeshPhysicalMaterial({ metalness: 0.45, roughness: 0.36, clearcoat: 0.8, clearcoatRoughness: 0.16 })
+    ? new MeshPhysicalMaterial({
+        metalness: 0.55,
+        roughness: 0.28,
+        clearcoat: 1,
+        clearcoatRoughness: 0.1,
+        iridescence: 0.5,
+        iridescenceIOR: 1.45,
+      })
     : new MeshStandardMaterial({ metalness: 0.35, roughness: 0.38 });
   material.envMapIntensity = 1.25;
 

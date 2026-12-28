@@ -1,8 +1,8 @@
 # Seyhakany Chheng's portfolio
 
-The home page keeps the classic design. The new version lives at `/new/`, and a button on each
-opens the other with a page turn made from cross-page view transitions. To make the new version
-the home page, swap the two pages in `src/app`.
+The home page keeps the classic design. The new version lives at `/new/`, and a switch at
+the bottom of each opens the other behind a wall of 3D metal blades. To make the new version the
+home page, swap the two pages in `src/app`.
 
 The new version is a static page with a scroll-driven 3D scene. 600 tiles form a browser window, then
 re-form for each section: a floor for the projects, four steps for the career, a logo for
@@ -38,7 +38,7 @@ installed Chromium instead.
 | Path | Contents |
 | --- | --- |
 | `src/classic` | The classic home page, built with MUI and Emotion |
-| `src/styles/turn-page.css` | The page turn between the two versions |
+| `src/components/switch` | The Classic / New switch and its 3D animation |
 | `src/content` | All text, links and project data |
 | `src/components` | Page sections and controls, animated with Motion |
 | `src/experience/stages.ts` | The stops along the journey, one per `data-stage` section |
@@ -50,6 +50,10 @@ installed Chromium instead.
 | `src/experience/scene` | Scene parts, each with its own cleanup |
 
 To add a project, add it to `src/content/portfolio.ts`. The page, camera and scene follow.
+
+## Résumé
+
+Edit `scripts/resume/resume.html`, then run `yarn resume` to rebuild `public/resume.pdf`.
 
 ## Brand
 

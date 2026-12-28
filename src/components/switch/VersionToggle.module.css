@@ -1,0 +1,48 @@
+/* Looks and sits the same on both versions, so it uses no colours from either design. */
+.toggle {
+  position: fixed;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.3rem;
+  border-radius: 2rem;
+  background: rgb(9 12 40 / 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow:
+    inset 1px 1px 0.5px rgb(255 255 255 / 0.45),
+    inset -1px -1px 0.5px rgb(255 255 255 / 0.18),
+    0 0.75rem 2rem -0.5rem rgb(2 4 20 / 0.6);
+  color: #ffffff;
+  font: 600 0.9375rem/1 system-ui, sans-serif;
+  transform: translateX(-50%);
+}
+
+.option {
+  display: grid;
+  place-items: center;
+  min-width: 5.25rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 1.5rem;
+  color: #d5d9ea;
+  text-decoration: none;
+  transition: background-color 180ms, color 180ms;
+}
+
+a.option:hover {
+  background: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+}
+
+a.option:focus-visible {
+  outline: 3px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+.current {
+  background: linear-gradient(120deg, #7038f5, #2f5ff0);
+  color: #ffffff;
+}

@@ -13,6 +13,7 @@ export function ActionLink({ href, children, primary = false, describes }: {
   /** Extra words for screen readers when the visible label needs context. */
   describes?: string;
 }) {
+  const isEmail = href.startsWith("mailto:");
   const reducedMotion = useReducedMotion();
   const x = useSpring(useMotionValue(0), SPRING);
   const y = useSpring(useMotionValue(0), SPRING);
@@ -32,8 +33,8 @@ export function ActionLink({ href, children, primary = false, describes }: {
     <motion.a
       className={primary ? styles.primaryAction : styles.action}
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      target={isEmail ? undefined : "_blank"}
+      rel={isEmail ? undefined : "noopener noreferrer"}
       style={{ x, y }}
       whileTap={{ scale: 0.96 }}
       onPointerMove={lean}
@@ -41,7 +42,8 @@ export function ActionLink({ href, children, primary = false, describes }: {
     >
       {children}
       <span className="visually-hidden">
-        {describes ? ` ${describes}` : ""} (opens in a new tab)
+        {describes ? ` ${describes}` : ""}
+        {isEmail ? "" : " (opens in a new tab)"}
       </span>
     </motion.a>
   );

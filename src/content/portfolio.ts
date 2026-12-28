@@ -2,6 +2,9 @@ import type { StaticImageData } from "next/image";
 import academy from "../../public/images/projects/PathmazingAcademy.png";
 import vipSports from "../../public/images/projects/VIPSPORT.png";
 import stars from "../../public/images/projects/stars.png";
+import academyScreen from "../../public/images/projects/academy-screen.webp";
+import starsScreen from "../../public/images/projects/stars-screen.webp";
+import khmerCareScreen from "../../public/images/projects/khmercare-screen.webp";
 import seaGames from "../../public/images/projects/SEAGAME.png";
 import bquest from "../../public/images/projects/bquest.svg";
 import khmerCare from "../../public/images/projects/khmer-care.svg";
@@ -13,7 +16,8 @@ export const person = {
   name: "Seyhakany Chheng",
   role: "Lead web developer",
   summary:
-    "Meticulous web developer with over 6 years of front-end experience and a passion for responsive website design.",
+    "Meticulous web developer with over 7 years of front-end experience and a passion for responsive website design.",
+  email: "seyhakany8@gmail.com",
   links: {
     linkedIn: "https://www.linkedin.com/in/chheng-seyhakany-1975a814a",
     facebook: "https://www.facebook.com/seyha.kany.1",
@@ -25,7 +29,10 @@ export type Project = {
   id: string;
   name: string;
   year: string;
+  /** The logo. */
   image: StaticImageData;
+  /** The live site at 1280 by 800, shown instead of the logo. */
+  screenshot?: StaticImageData;
   /** Colours taken from the project's own logo, used on its 3D screen. */
   colors: [string, string];
   summary: string;
@@ -39,6 +46,7 @@ export const projects: Project[] = [
     name: "Pathmazing Academy",
     year: "2024",
     image: academy,
+    screenshot: academyScreen,
     colors: ["#0a5fa8", "#f2b91d"],
     summary:
       "Join our transformative training program to enhance your skills for the future, expand your professional network, and increase your value in the job market.",
@@ -61,6 +69,7 @@ export const projects: Project[] = [
     name: "STARS (Landing)",
     year: "2024",
     image: stars,
+    screenshot: starsScreen,
     colors: ["#0b3fc4", "#f5b81f"],
     summary:
       "STARS by Pathmazing is an employee engagement app that specializes in gamification and HR solutions, with the aim of elevating employee experience across enterprises.",
@@ -86,7 +95,7 @@ export const projects: Project[] = [
     summary:
       "BQuest is a do-it-yourself estate planning tool: a digital way to ensure the things you value will legally make it into the right hands after you're gone.",
     details:
-      "You can catalog your possessions into a secure digital vault, which automatically updates your estate summary, your letter of wishes, your will, or your declaration of trust. Update it at any time.",
+      "You can catalog your possessions into a secure digital vault, which automatically updates your estate summary, your letter of wishes, your will, or your declaration of trust. Update it at any time. BQuest has since become COVET.",
     live: "https://bquest.io/",
   },
   {
@@ -94,6 +103,7 @@ export const projects: Project[] = [
     name: "KhmerCare",
     year: "2022",
     image: khmerCare,
+    screenshot: khmerCareScreen,
     colors: ["#36a52c", "#f59b1b"],
     summary:
       "Cambodia's first crowdfunding platform. Help support local causes and the people you love from near and far.",
@@ -130,6 +140,8 @@ export type Skill = {
   id: "react" | "vue" | "angular";
   name: string;
   versions: string;
+  /** Libraries and frameworks used with it. */
+  tools: string[];
   level: "High" | "Medium" | "Low";
   description: string;
   image: StaticImageData;
@@ -139,7 +151,8 @@ export const skills: Skill[] = [
   {
     id: "react",
     name: "React",
-    versions: "React 16 and later, Next.js",
+    versions: "React 16 and later",
+    tools: ["Next.js", "Redux Toolkit", "Material UI", "TypeScript"],
     level: "High",
     description: "Used on a lot of projects.",
     image: reactLogo,
@@ -147,7 +160,8 @@ export const skills: Skill[] = [
   {
     id: "vue",
     name: "Vue",
-    versions: "Vue 2, Nuxt",
+    versions: "Vue 2",
+    tools: ["Nuxt", "Vuex"],
     level: "Medium",
     description: "Used on a project for a US client.",
     image: vueLogo,
@@ -156,6 +170,7 @@ export const skills: Skill[] = [
     id: "angular",
     name: "Angular",
     versions: "Angular 6",
+    tools: ["NgRx", "Bootstrap"],
     level: "Low",
     description: "Used to maintain an existing web application.",
     image: angularLogo,

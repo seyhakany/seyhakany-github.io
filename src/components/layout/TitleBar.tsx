@@ -5,7 +5,7 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { useStage } from "@/components/StageProvider";
 import { useTheme } from "@/components/ThemeProvider";
 import { Glass } from "@/components/ui/Glass";
-import { classicHref, navigation, type NavigationId } from "@/content/site";
+import { navigation, type NavigationId } from "@/content/site";
 import { ABOUT, CONTACT, FIRST_PROJECT } from "@/experience/stages";
 import styles from "./TitleBar.module.css";
 
@@ -63,25 +63,7 @@ export function TitleBar() {
         </nav>
       </Glass>
       <Glass radius={26} bezel={14}>
-        <div className={styles.tools}>
-          <ThemeToggle />
-          <a href={classicHref} className={styles.classic} aria-label="Classic version">
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden
-            >
-              <path d="M4 9.5h13.5M14 5.5l4 4-4 4M20 14.5H6.5M10 10.5l-4 4 4 4" />
-            </svg>
-            <span>Classic version</span>
-          </a>
-        </div>
+        <ThemeToggle />
       </Glass>
       <motion.div className={styles.progress} style={{ scaleX: progress }} aria-hidden />
     </motion.header>

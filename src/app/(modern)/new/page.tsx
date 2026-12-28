@@ -5,9 +5,10 @@ import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
 import { Hero } from "@/components/sections/Hero";
 import { Projects } from "@/components/sections/Projects";
+import { VersionToggle } from "@/components/switch/VersionToggle";
 import { homeMetadata } from "@/content/metadata";
 import { Experience } from "@/experience/Experience";
-import "@/styles/turn-page.css";
+import { VersionSwitch } from "@/components/switch/VersionSwitch";
 
 export const metadata = homeMetadata;
 
@@ -26,6 +27,8 @@ export default function NewVersion() {
         <Contact />
       </main>
       <BrandIntro />
+      <VersionToggle current="new" />
+      <VersionSwitch />
     </Providers>
   );
 }

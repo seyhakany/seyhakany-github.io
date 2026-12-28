@@ -36,8 +36,9 @@ function ProjectPanel({ project, index }: { project: Project; index: number }) {
             <Reveal>
               <Image
                 className={styles.preview}
-                src={project.image}
-                alt={`${project.name} logo`}
+                src={project.screenshot ?? project.image}
+                alt={project.screenshot ? `${project.name} home page` : `${project.name} logo`}
+                data-screenshot={project.screenshot ? "" : undefined}
                 sizes="20rem"
               />
               <p className={styles.year}>{project.year}</p>

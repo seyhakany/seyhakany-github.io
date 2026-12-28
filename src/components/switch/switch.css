@@ -1,0 +1,17 @@
+/* Holds the 3D wall's last picture until the scene is running on the new page. */
+html[data-switch="arriving"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: #070a20 var(--switch-picture) center / cover;
+}
+
+.version-switch-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  cursor: progress;
+}

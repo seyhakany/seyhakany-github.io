@@ -6,7 +6,6 @@ import { transition } from "./variables";
 import Navigation from "./Navigation";
 import ScrollToTopFab from "./ScrollToTop";
 import ModeToggle from "./ModeToggle";
-import VersionBanner from "./VersionBanner";
 
 const StyledRootLayoutContainer = styled("div")({
   height: "calc(100vh - 200px)",
@@ -19,7 +18,6 @@ const StyledRootLayoutContainer = styled("div")({
 const RootLayoutContainer = ({ children }: { children: ReactNode }) => {
   return (
     <>
-      <VersionBanner />
       <StyledRootLayoutContainer>
         <Navigation />
         <Social />

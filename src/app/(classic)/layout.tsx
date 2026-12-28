@@ -6,9 +6,11 @@ import { Niramit } from "next/font/google";
 import type { ReactNode } from "react";
 import RootLayoutContainer from "@/classic/RootLayoutContainer";
 import ThemeContextProvider from "@/classic/ThemeContextProvider";
+import { arrivalScript } from "@/components/switch/arrivalScript";
+import { VersionSwitch } from "@/components/switch/VersionSwitch";
+import { VersionToggle } from "@/components/switch/VersionToggle";
 import { rootMetadata } from "@/content/metadata";
 import "@/classic/classic.css";
-import "@/styles/turn-page.css";
 
 const niramit = Niramit({ weight: "200", display: "swap", subsets: ["latin"] });
 
@@ -18,8 +20,9 @@ export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark li
 
 export default function ClassicLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-version="classic" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className={niramit.className}>
+        <script dangerouslySetInnerHTML={{ __html: arrivalScript }} />
         <ThemeContextProvider>
           <Box>
             <CssBaseline />
@@ -30,6 +33,8 @@ export default function ClassicLayout({ children }: { children: ReactNode }) {
             </RootLayoutContainer>
           </Box>
         </ThemeContextProvider>
+        <VersionToggle current="classic" />
+        <VersionSwitch />
       </body>
     </html>
   );

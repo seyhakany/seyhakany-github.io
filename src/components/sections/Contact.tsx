@@ -22,11 +22,12 @@ export function Contact() {
           <MaskedText text="Let’s build something" />
         </h2>
         <Reveal>
-          <p>Message me on LinkedIn, or read my résumé first.</p>
+          <p>Email me at {person.email}, or read my résumé first.</p>
           <div className={styles.actions}>
-            <ActionLink href={person.links.linkedIn} primary>
-              LinkedIn
+            <ActionLink href={`mailto:${person.email}`} primary>
+              Email me
             </ActionLink>
+            <ActionLink href={person.links.linkedIn}>LinkedIn</ActionLink>
             <ActionLink href={resumeHref}>Résumé</ActionLink>
             <ActionLink href={person.links.github}>GitHub</ActionLink>
             <ActionLink href={person.links.facebook}>Facebook</ActionLink>
