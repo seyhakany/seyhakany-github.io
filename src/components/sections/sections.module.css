@@ -36,7 +36,7 @@
 .heroText::before {
   content: "";
   position: absolute;
-  inset: -3.5rem calc(var(--gutter) * -1) -8rem;
+  inset: -3.5rem -100vw -8rem calc(var(--gutter) * -1);
   z-index: -1;
   background: linear-gradient(transparent, var(--veil) 4rem, var(--veil) 78%, transparent);
   transition: background-color 300ms;
@@ -63,7 +63,7 @@
 }
 
 .projectName {
-  font-size: clamp(2rem, 4.4vw, 3.75rem);
+  font-size: clamp(1.9rem, 3.6vw, 3.4rem);
 }
 
 .role {
@@ -146,7 +146,8 @@
 }
 
 /* Without the scene there is nothing to leave room for. */
-:global([data-scene="unavailable"]) .panel {
+:global([data-scene="unavailable"]) .panel[data-stage] {
+  align-items: flex-start;
   justify-content: center;
   min-height: auto;
   padding-block: 5rem;
