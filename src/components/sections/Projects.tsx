@@ -7,14 +7,16 @@ import { Glass } from "@/components/ui/Glass";
 import { MaskedText, Reveal } from "@/components/ui/Reveal";
 import { projects, type Project } from "@/content/portfolio";
 import { FIRST_PROJECT } from "@/experience/stages";
+import { ProjectMenu } from "./ProjectMenu";
 import styles from "./sections.module.css";
 
 export function Projects() {
   return (
-    <section id="projects" aria-labelledby="projects-title">
+    <section id="projects" className={styles.projects} aria-labelledby="projects-title">
       <h2 id="projects-title" className="visually-hidden">
         Projects
       </h2>
+      <ProjectMenu />
       {projects.map((project, index) => (
         <ProjectPanel key={project.id} project={project} index={index} />
       ))}
@@ -27,6 +29,7 @@ function ProjectPanel({ project, index }: { project: Project; index: number }) {
   const side = index % 2 === 0 ? "left" : "right";
   return (
     <article className={styles.panel} data-stage={FIRST_PROJECT + index} data-side={side}>
+      <span id={project.id} className={styles.projectCentre} />
       <div className={styles.card} data-text>
         <Glass>
           <div className={styles.cardBody}>

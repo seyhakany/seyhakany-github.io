@@ -95,6 +95,20 @@ test("navigation, theme and details work from the keyboard", async ({ page }) =>
   await expect(page.getByText("we're here to help you become your best self")).toBeVisible();
 });
 
+test("the project menu jumps to a project and marks it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./new/");
+  const menu = page.getByRole("navigation", { name: "Projects" });
+  await expect(menu.getByRole("link")).toHaveCount(7);
+  await menu.getByRole("link", { name: "KhmerCare" }).press("Enter");
+  await expect(page.getByRole("heading", { name: "KhmerCare" })).toBeInViewport();
+  await expect(menu.locator("[aria-current]")).toHaveText("KhmerCare");
+  await expect(menu.getByRole("link", { name: "KhmerCare" })).toBeInViewport();
+  // The menu makes room for the next section.
+  await page.evaluate(() => document.getElementById("about")?.scrollIntoView());
+  await expect(menu.getByRole("link", { name: "KhmerCare" })).not.toBeInViewport();
+});
+
 test("links open safely and lead somewhere", async ({ page, request }) => {
   await page.goto("./new/");
   const external = page.locator('a[target="_blank"]');

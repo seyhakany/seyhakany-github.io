@@ -16,6 +16,24 @@
   padding-block: 62svh 20svh;
 }
 
+.projects {
+  position: relative;
+}
+
+.openingScreen {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  pointer-events: none;
+}
+
+/* A project's resting point: following a link to it centres its panel, like the scene does. */
+.projectCentre {
+  position: absolute;
+  top: 50%;
+  scroll-margin-top: 50svh;
+}
+
 .text,
 .heroText,
 .card {
@@ -152,7 +170,7 @@
 }
 
 /* Without the scene there is nothing to leave room for. */
-:global([data-scene="unavailable"]) .panel[data-stage] {
+:global([data-scene="unavailable"]) .panel[data-side] {
   align-items: flex-start;
   justify-content: center;
   min-height: auto;
@@ -199,6 +217,17 @@
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.03em;
+}
+
+.heroFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  color: var(--text-soft);
+  font-weight: 600;
+  list-style: none;
 }
 
 .tools {
@@ -362,6 +391,10 @@
   .panel {
     justify-content: center;
     padding-block: calc(var(--bar-height) + 2rem) 3rem;
+  }
+
+  .openingScreen {
+    height: 100%;
   }
 
   .panel[data-side="right"] {

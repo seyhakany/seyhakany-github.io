@@ -42,6 +42,18 @@ const StyledNavigation = styled("nav")((props) => {
         color: colorVariables.white,
       },
     },
+    // On phones there is no free edge beside the card, so the icons sit in a row above it.
+    "@media (max-width: 599px)": {
+      top: 10,
+      right: "50%",
+      flexDirection: "row",
+      transform: "translateX(50%)",
+      "& .navigation-item": {
+        padding: 10,
+        "& span:last-child": { display: "none" },
+        "&:hover": { transform: "none" },
+      },
+    },
   };
 });
 
@@ -60,6 +72,7 @@ const Navigation = () => {
                 },
               }}
               component={"a"}
+              aria-label={n?.label}
               href={`#${n?.link}`}
             >
               <span>{n?.icon}</span>
