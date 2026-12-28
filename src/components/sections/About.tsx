@@ -4,15 +4,16 @@ import Image from "next/image";
 import { useRef } from "react";
 import { Glass } from "@/components/ui/Glass";
 import { MaskedText, Reveal } from "@/components/ui/Reveal";
-import { education, experience, person, projects, skills, type Skill } from "@/content/portfolio";
+import { education, experience, person, projects, skills } from "@/content/portfolio";
 import { ABOUT, FIRST_SKILL } from "@/experience/stages";
 import portrait from "../../../public/images/profile/kany.jpg";
 import styles from "./sections.module.css";
 
 export function About() {
   return (
-    <section id="about" aria-labelledby="about-title">
+    <section aria-labelledby="about-title">
       <div className={styles.panel} data-side="left">
+        <span id="about" className={styles.sectionStart} />
         {/* On phones the scene rests at the top of this long panel, before the cards cover the steps. */}
         <div className={styles.openingScreen} data-stage={ABOUT} />
         <div className={`${styles.card} ${styles.bento}`} data-text>
@@ -35,12 +36,12 @@ export function About() {
           <Glass>
             <Fact value={String(projects.length)} label="projects you can explore here" />
           </Glass>
-          <Glass className={styles.wide}>
+          <Glass className={styles.half}>
             <div className={styles.bentoBody}>
               <Career />
             </div>
           </Glass>
-          <Glass className={styles.wide}>
+          <Glass className={styles.half}>
             <div className={styles.bentoBody}>
               <Reveal>
                 <h3 className={styles.minorTitle}>{education.degree}</h3>
@@ -69,13 +70,12 @@ export function About() {
                 </h3>
                 <Reveal>
                   <p className={styles.year}>{skill.versions}</p>
-                  <p>{skill.description}</p>
+                  <p className={styles.use}>{skill.description}</p>
                   <ul className={styles.tools} aria-label={`Used with ${skill.name}`}>
                     {skill.tools.map((tool) => (
                       <li key={tool}>{tool}</li>
                     ))}
                   </ul>
-                  <Level level={skill.level} />
                 </Reveal>
               </div>
             </Glass>
@@ -91,31 +91,6 @@ function Fact({ value, label }: { value: string; label: string }) {
     <p className={styles.fact}>
       <strong>{value}</strong> {label}
     </p>
-  );
-}
-
-const levels: Skill["level"][] = ["Low", "Medium", "High"];
-
-function Level({ level }: { level: Skill["level"] }) {
-  const reached = levels.indexOf(level);
-  return (
-    <div className={styles.level}>
-      <p>
-        Experience level: <strong>{level}</strong>
-      </p>
-      <div className={styles.meter} aria-hidden>
-        {levels.map((step, index) => (
-          <span key={step}>
-            <motion.span
-              initial={{ scaleX: 0 }}
-              whileInView={{ scaleX: index <= reached ? 1 : 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.45, delay: 0.25 + index * 0.18, ease: [0.2, 0.8, 0.2, 1] }}
-            />
-          </span>
-        ))}
-      </div>
-    </div>
   );
 }
 

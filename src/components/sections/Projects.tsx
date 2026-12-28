@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useId, useState } from "react";
+import { openPicture } from "@/components/picture/pictureStore";
 import { ActionLink } from "@/components/ui/ActionLink";
 import { Glass } from "@/components/ui/Glass";
 import { MaskedText, Reveal } from "@/components/ui/Reveal";
@@ -12,7 +13,7 @@ import styles from "./sections.module.css";
 
 export function Projects() {
   return (
-    <section id="projects" className={styles.projects} aria-labelledby="projects-title">
+    <section className={styles.projects} aria-labelledby="projects-title">
       <h2 id="projects-title" className="visually-hidden">
         Projects
       </h2>
@@ -29,6 +30,7 @@ function ProjectPanel({ project, index }: { project: Project; index: number }) {
   const side = index % 2 === 0 ? "left" : "right";
   return (
     <article className={styles.panel} data-stage={FIRST_PROJECT + index} data-side={side}>
+      {index === 0 && <span id="projects" className={styles.projectCentre} />}
       <span id={project.id} className={styles.projectCentre} />
       <div className={styles.card} data-text>
         <Glass>
@@ -44,14 +46,29 @@ function ProjectPanel({ project, index }: { project: Project; index: number }) {
                 data-screenshot={project.screenshot ? "" : undefined}
                 sizes="20rem"
               />
-              <p className={styles.year}>{project.year}</p>
+              <p className={styles.year}>
+                {project.year}
+                {index === 0 && <span className={styles.hint}>Drag or tap the 3D screen</span>}
+              </p>
               <p>{project.summary}</p>
               {project.details && <Details>{project.details}</Details>}
-              {project.live && (
+              {(project.live || project.screenshot) && (
                 <div className={styles.actions}>
-                  <ActionLink href={project.live} primary describes={project.name}>
-                    Visit live site
-                  </ActionLink>
+                  {project.live && (
+                    <ActionLink href={project.live} primary describes={project.name}>
+                      Visit live site
+                    </ActionLink>
+                  )}
+                  {project.screenshot && (
+                    <button
+                      type="button"
+                      className={styles.detailsButton}
+                      aria-haspopup="dialog"
+                      onClick={() => openPicture(project.id)}
+                    >
+                      Larger picture<span className="visually-hidden"> of {project.name}</span>
+                    </button>
+                  )}
                 </div>
               )}
             </Reveal>

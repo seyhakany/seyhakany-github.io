@@ -30,26 +30,20 @@ const technicalSkills = [
   {
     name: "Angular (6)",
     image: AngularLogo,
-    level: "LOW",
     description: "maintenance existing web application",
     tools: "NgRx, Bootstrap",
-    color: colorVariables.error,
   },
   {
     name: "Vue (2)",
     image: VueLogo,
-    level: "MEDIUM",
     description: "working with US project",
     tools: "Nuxt, Vuex",
-    color: colorVariables.warning,
   },
   {
     name: "React (16+)",
     image: ReactLogo,
-    level: "HIGH",
     description: "working with a lot of projects",
     tools: "Next.js, Redux Toolkit, Material UI, TypeScript",
-    color: colorVariables.success,
   },
 ];
 
@@ -121,12 +115,6 @@ const AboutPage = () => {
               <div className="tech" key={`tech_${index}`}>
                 <Image src={t?.image} width={100} height={90} alt={t?.name} />
                 <div>{t?.name}</div>
-                <div>
-                  <span>Level: </span>
-                  <span style={{ color: t?.color, fontWeight: "bold" }}>
-                    {t?.level}
-                  </span>
-                </div>
                 <div>{t?.description}</div>
                 <div style={{ maxWidth: 200, margin: "5px auto 0", fontSize: 14 }}>{t?.tools}</div>
               </div>

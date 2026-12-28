@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 import { SWITCH_END } from "@/components/switch/arrivalScript";
 import { useStage } from "@/components/StageProvider";
-import { useTheme } from "@/components/ThemeProvider";
+import { useThemeName } from "@/components/theme/themeStore";
 import { WindowIllustration } from "./WindowIllustration";
 import { supportsWebGL } from "./quality/tiers";
 import styles from "./Experience.module.css";
@@ -33,7 +33,7 @@ class SceneBoundary extends Component<{ children: ReactNode; onError: () => void
  */
 export function Experience() {
   const [status, setStatus] = useState<Status>("static");
-  const { theme } = useTheme();
+  const theme = useThemeName();
   const reducedMotion = useReducedMotion() ?? false;
   const stage = useStage();
   const smoothStage = useSpring(stage, { stiffness: 130, damping: 26, mass: 1, restDelta: 0.0005 });

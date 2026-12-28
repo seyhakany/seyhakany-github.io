@@ -12,8 +12,10 @@
 }
 
 .panel {
+  /* Sideways movement turns the 3D screens; the page only scrolls up and down. */
+  touch-action: pan-y pinch-zoom;
   min-height: 130svh;
-  padding-block: 62svh 20svh;
+  padding-block: 58svh 30svh;
 }
 
 .projects {
@@ -27,11 +29,29 @@
   pointer-events: none;
 }
 
+/* Where a menu link lands: the top of a section on phones, its middle where text sits beside the scene. */
+.sectionStart {
+  position: absolute;
+  top: 0;
+}
+
+/* Shares the year's line, so it never pushes the buttons down. */
+.hint {
+  display: none;
+  float: right;
+  font-weight: 500;
+}
+
 /* A project's resting point: following a link to it centres its panel, like the scene does. */
 .projectCentre {
   position: absolute;
   top: 50%;
   scroll-margin-top: 50svh;
+}
+
+/* The last panel only leaves room for the version switch, which keeps its text below the scene. */
+.contact {
+  padding-bottom: 6rem;
 }
 
 .text,
@@ -110,6 +130,10 @@
   margin-top: 1.75rem;
 }
 
+.cardBody .actions {
+  margin-top: 1rem;
+}
+
 .plainLink {
   display: inline-flex;
   align-items: center;
@@ -117,6 +141,10 @@
   padding: 0 0.5rem;
   font-weight: 600;
   text-underline-offset: 0.3em;
+}
+
+.cardBody p + div > .detailsButton {
+  margin-top: -0.6rem;
 }
 
 .detailsButton {
@@ -164,6 +192,10 @@
   margin-bottom: 1.25rem;
 }
 
+:global([data-scene="ready"]) .hint {
+  display: block;
+}
+
 :global([data-scene="ready"]) .preview,
 :global([data-scene="ready"]) .skillLogo {
   display: none;
@@ -184,8 +216,14 @@
   gap: 0.75rem;
 }
 
-.wide {
+.wide,
+.half {
   grid-column: 1 / -1;
+}
+
+.use {
+  font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+  line-height: 1.4;
 }
 
 .bentoBody {
@@ -245,30 +283,6 @@
   background: var(--surface);
   font-size: 0.9375rem;
   font-weight: 600;
-}
-
-.level p {
-  margin: 1.5rem 0 0.6rem;
-}
-
-.meter {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.4rem;
-}
-
-.meter > span {
-  height: 0.5rem;
-  overflow: hidden;
-  border-radius: 0.25rem;
-  background: var(--surface-strong);
-}
-
-.meter > span > span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--blue), var(--cyan));
-  transform-origin: left;
 }
 
 .introduction {
@@ -395,6 +409,41 @@
 
   .openingScreen {
     height: 100%;
+  }
+
+  .sectionStart {
+    top: 50%;
+    scroll-margin-top: 50svh;
+  }
+
+  /* Laptop screens are short, so the cards share rows and all stay in view. */
+  .bento {
+    gap: 0.6rem;
+  }
+
+  .half {
+    grid-column: auto;
+  }
+
+  .bento .introduction {
+    padding-block: 1rem;
+  }
+
+  .bento .bentoBody {
+    padding: 0.9rem 1.25rem 1rem;
+  }
+
+  .bento .fact {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.7rem 1.25rem;
+    line-height: 1.25;
+  }
+
+  .bento .fact strong {
+    margin: 0;
+    font-size: clamp(2rem, 2.6vw, 2.8rem);
   }
 
   .panel[data-side="right"] {

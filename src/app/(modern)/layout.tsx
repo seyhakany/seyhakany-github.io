@@ -3,6 +3,7 @@ import { Anybody, Instrument_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { arrivalScript } from "@/components/switch/arrivalScript";
 import { introScript } from "@/components/brand/introScript";
+import { themeScript } from "@/components/theme/themeScript";
 import { rootMetadata } from "@/content/metadata";
 import { newVersionHref } from "@/content/site";
 import "@/styles/global.css";
@@ -27,6 +28,7 @@ export default function ModernLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: arrivalScript }} />
         <script dangerouslySetInnerHTML={{ __html: introScript(newVersionHref) }} />
         <noscript>

@@ -1,6 +1,7 @@
 "use client";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { openPicture } from "@/components/picture/pictureStore";
 import { projects, type Project } from "@/content/portfolio";
 import type { Runtime } from "../runtime";
 import { ScreenModel, ScreenParts } from "./ScreenModel";
@@ -14,13 +15,16 @@ type ScreenProps = {
   still: boolean;
 };
 
+/** Movement in pixels that makes a press a drag instead of a tap. */
+const TAP = 6;
+
 const setCursor = (cursor: string) => {
   document.documentElement.style.cursor = cursor;
 };
 
 const isOverText = (event: ThreeEvent<MouseEvent | PointerEvent>) =>
   event.nativeEvent.target instanceof Element &&
-  event.nativeEvent.target.closest("a, button, [data-text]") !== null;
+  event.nativeEvent.target.closest("a, button, dialog, [data-text]") !== null;
 
 function ProjectScreen({ project, index, runtime, parts, still }: ScreenProps) {
   const gl = useThree((state) => state.gl);
@@ -51,6 +55,8 @@ function ProjectScreen({ project, index, runtime, parts, still }: ScreenProps) {
     };
   }, [gl, invalidate, project, screen, wanted]);
 
+  const release = useRef<(() => void) | null>(null);
+  useEffect(() => () => release.current?.(), []);
   useEffect(() => () => screen.dispose(), [screen]);
 
   useFrame(() => {
@@ -62,7 +68,39 @@ function ProjectScreen({ project, index, runtime, parts, still }: ScreenProps) {
     Math.abs(runtime.stage - screen.stage) < 0.5 && !isOverText(event);
   const leave = () => {
     screen.setHover(false);
-    setCursor("");
+    if (!release.current) setCursor("");
+  };
+
+  /** Follows the pointer anywhere on the page until it is let go. */
+  const grab = (event: PointerEvent) => {
+    release.current?.();
+    const { pointerId, clientX, clientY } = event;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const end = () => {
+      controller.abort();
+      release.current = null;
+      screen.letGo();
+      invalidate();
+      document.documentElement.style.userSelect = "";
+      setCursor("");
+    };
+    release.current = end;
+    // Without this, dragging would select the text beside the screen.
+    document.documentElement.style.userSelect = "none";
+    setCursor("grabbing");
+    window.addEventListener(
+      "pointermove",
+      (move) => {
+        if (move.pointerId !== pointerId) return;
+        screen.hold(move.clientX - clientX, move.clientY - clientY);
+        invalidate();
+      },
+      { signal },
+    );
+    for (const type of ["pointerup", "pointercancel"] as const) {
+      window.addEventListener(type, (up) => up.pointerId === pointerId && end(), { signal });
+    }
   };
 
   return (
@@ -74,13 +112,14 @@ function ProjectScreen({ project, index, runtime, parts, still }: ScreenProps) {
           return;
         }
         screen.setHover(true, event.uv);
-        if (project.live) setCursor("pointer");
+        if (!release.current) setCursor("grab");
       }}
       onPointerOut={leave}
+      onPointerDown={(event: ThreeEvent<PointerEvent>) => {
+        if (event.button === 0 && isUsable(event)) grab(event.nativeEvent);
+      }}
       onClick={(event: ThreeEvent<MouseEvent>) => {
-        if (project.live && isUsable(event)) {
-          window.open(project.live, "_blank", "noopener,noreferrer");
-        }
+        if (event.delta <= TAP && isUsable(event)) openPicture(project.id);
       }}
     />
   );

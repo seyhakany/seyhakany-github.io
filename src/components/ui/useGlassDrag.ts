@@ -1,33 +1,46 @@
 "use client";
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from "react";
 
-/** Movement in pixels that turns a tap into a drag. */
+/** Movement in pixels that turns a press into a drag. */
 const DRAG_START = 4;
 /** How long the lens stays lifted after a release, so it is seen sliding. */
 const SETTLE = 280;
 
-type Drag = { pointer: number; startX: number; from: number; step: number; moved: boolean };
+type Slot = { index: number; x: number; centre: number };
+type Drag = { pointer: number; startX: number; from: number; half: number; slots: Slot[]; moved: boolean };
 
 type Options = {
   drop: RefObject<HTMLElement | null>;
-  /** 0 for the left option, 1 for the right one. */
+  /** The elements the drop can rest on, from left to right. Hidden ones are skipped. */
+  items: () => HTMLElement[];
+  /** Index of the item the drop rests on. */
   chosen: number;
-  /** Called while the drop is over another option. */
+  /** Called while the drop is over another item. */
   onHover: (index: number) => void;
-  /** Called when the drop is let go. */
+  /** Called when a dragged drop is let go. */
   onDrop: (index: number) => void;
+  onCancel: () => void;
 };
 
-/** Lets the drop of a two-part switch be lifted, dragged and let go, like the controls on iOS. */
-export function useGlassDrag({ drop, chosen, onHover, onDrop }: Options) {
+/** The slot whose centre is nearest to the given one. */
+export function nearestSlot<T extends { centre: number }>(slots: T[], centre: number) {
+  return slots.reduce((best, slot) =>
+    Math.abs(slot.centre - centre) < Math.abs(best.centre - centre) ? slot : best,
+  );
+}
+
+/** Lets the highlight of a row be lifted, dragged and let go, like the glass controls on iOS. */
+export function useGlassDrag({ drop, items, chosen, onHover, onDrop, onCancel }: Options) {
   const [lifted, setLifted] = useState(false);
   const drag = useRef<Drag | null>(null);
   const dragged = useRef(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const positionOf = (event: PointerEvent, { startX, from, step }: Drag) =>
-    Math.min(step, Math.max(0, from + event.clientX - startX));
+  const track = (event: PointerEvent, { startX, from, half, slots }: Drag) => {
+    const x = Math.min(slots[slots.length - 1].x, Math.max(slots[0].x, from + event.clientX - startX));
+    return { x, index: nearestSlot(slots, x + half).index };
+  };
 
   const release = () => {
     drag.current = null;
@@ -41,11 +54,21 @@ export function useGlassDrag({ drop, chosen, onHover, onDrop }: Options) {
       dragged.current = false;
       const element = drop.current;
       if (!element || event.button !== 0 || !event.isPrimary) return;
-      // The options touch the bar's inner edges, so the free space is what the drop can travel.
-      const step = event.currentTarget.clientWidth - element.offsetWidth - element.offsetLeft * 2;
-      // The shrunken switch shows a single option, so there is nowhere to drag to.
-      if (step < element.offsetWidth / 2) return;
-      drag.current = { pointer: event.pointerId, startX: event.clientX, from: chosen * step, step, moved: false };
+      const slots = items().flatMap((item, index) => {
+        const x = item.offsetLeft - element.offsetLeft;
+        return item.offsetWidth > 0 ? [{ index, x, centre: x + item.offsetWidth / 2 }] : [];
+      });
+      const start = slots.find(({ index }) => index === chosen);
+      // A row that shows a single item has nowhere to drag to.
+      if (!start || slots.length < 2) return;
+      drag.current = {
+        pointer: event.pointerId,
+        startX: event.clientX,
+        from: start.x,
+        half: start.centre - start.x,
+        slots,
+        moved: false,
+      };
       window.clearTimeout(timer.current);
       setLifted(true);
     },
@@ -57,9 +80,9 @@ export function useGlassDrag({ drop, chosen, onHover, onDrop }: Options) {
         state.moved = true;
         event.currentTarget.setPointerCapture(event.pointerId);
       }
-      const x = positionOf(event, state);
+      const { x, index } = track(event, state);
       drop.current?.style.setProperty("translate", `${x}px 0`);
-      onHover(x > state.step / 2 ? 1 : 0);
+      onHover(index);
     },
     onPointerUp(event: PointerEvent<HTMLElement>) {
       const state = drag.current;
@@ -67,13 +90,12 @@ export function useGlassDrag({ drop, chosen, onHover, onDrop }: Options) {
       release();
       if (!state.moved) return;
       dragged.current = true;
-      onDrop(positionOf(event, state) > state.step / 2 ? 1 : 0);
+      onDrop(track(event, state).index);
     },
     onPointerCancel() {
       if (!drag.current) return;
-      const { from } = drag.current;
       release();
-      onHover(from > 0 ? 1 : 0);
+      onCancel();
     },
     /** The browser may add a click to the end of a drag; clicks from code or keys have no detail. */
     onClickCapture(event: MouseEvent) {

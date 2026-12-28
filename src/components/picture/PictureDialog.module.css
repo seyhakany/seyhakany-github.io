@@ -1,0 +1,94 @@
+.dialog {
+  width: min(94vw, 76rem, calc((100svh - 11rem) * 1.6));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: rgb(4 6 26 / 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.dialog[open] {
+  animation: picture-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes picture-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+.sheet {
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--glass-solid);
+  box-shadow:
+    inset 1px 1px 0.5px var(--glass-edge),
+    0 2rem 5rem -1rem rgb(2 4 20 / 0.7);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.6rem 0.6rem 1.35rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--surface-strong);
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+}
+
+.picture[data-logo] {
+  aspect-ratio: 16 / 10;
+  padding: 12%;
+  object-fit: contain;
+}
+
+.actions {
+  padding: 0.85rem 1.1rem;
+}
+
+:global(html:has(dialog[open])) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation: none;
+  }
+}

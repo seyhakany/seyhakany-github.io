@@ -1,6 +1,7 @@
 import { Providers } from "@/components/Providers";
 import { BrandIntro } from "@/components/brand/BrandIntro";
 import { TitleBar } from "@/components/layout/TitleBar";
+import { PictureDialog } from "@/components/picture/PictureDialog";
 import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
 import { Hero } from "@/components/sections/Hero";
@@ -26,6 +27,7 @@ export default function NewVersion() {
         <About />
         <Contact />
       </main>
+      <PictureDialog />
       <BrandIntro />
       <VersionToggle current="new" />
       <VersionSwitch />

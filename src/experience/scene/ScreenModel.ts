@@ -3,10 +3,12 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Project } from "@/content/portfolio";
 import { createScreenMaterial } from "../materials/screen";
-import { damp, smoothstep } from "../math";
+import { clamp, damp, smoothstep } from "../math";
 import type { Runtime } from "../runtime";
 import { FIRST_PROJECT, projectPosition } from "../stages";
 
+const MAX_YAW = 1.15;
+const MAX_PITCH = 0.45;
 const DOTS = ["#7038f5", "#2f6bff", "#22d3ee"];
 
 /** The three window buttons as one mesh with a colour per dot. */
@@ -48,6 +50,9 @@ export class ScreenModel {
   private readonly material;
   private readonly rest;
   private hovered = false;
+  /** Turned by the visitor's hand, in radians. Springs back when let go. */
+  private readonly turn = { yaw: 0, pitch: 0 };
+  private readonly held = { yaw: 0, pitch: 0, active: false };
 
   constructor(project: Project, private readonly index: number, parts: ScreenParts) {
     this.stage = FIRST_PROJECT + index;
@@ -71,6 +76,17 @@ export class ScreenModel {
     if (uv) this.material.uniforms.uPointer.value.copy(uv);
   }
 
+  /** Turns the screen by a drag of this many pixels. */
+  hold(dx: number, dy: number) {
+    this.held.active = true;
+    this.held.yaw = clamp(dx * 0.006, -MAX_YAW, MAX_YAW);
+    this.held.pitch = clamp(dy * 0.004, -MAX_PITCH, MAX_PITCH);
+  }
+
+  letGo() {
+    Object.assign(this.held, { yaw: 0, pitch: 0, active: false });
+  }
+
   update(runtime: Runtime, still: boolean) {
     const away = runtime.stage - this.stage;
     this.group.visible = Math.abs(away) < 0.9;
@@ -87,9 +103,13 @@ export class ScreenModel {
     // Screens rise out of the floor on arrival and sink back into it on departure.
     const sunk = smoothstep(0.35, 0.9, Math.abs(away)) * 6.5;
     this.group.position.set(x, y - sunk + float + uHover.value * 0.1, z + uHover.value * 0.35);
+    const pace = this.held.active ? 16 : 4.5;
+    // Still pictures have no time to move through, so the screen goes straight to the hand.
+    this.turn.yaw = still ? this.held.yaw : damp(this.turn.yaw, this.held.yaw, pace, runtime.delta);
+    this.turn.pitch = still ? this.held.pitch : damp(this.turn.pitch, this.held.pitch, pace, runtime.delta);
     this.group.rotation.set(
-      -pointer.y * 0.1 * pointer.strength,
-      (x > 0 ? -0.1 : 0.1) + pointer.x * 0.16 * pointer.strength + away * 0.5,
+      -pointer.y * 0.1 * pointer.strength + this.turn.pitch,
+      (x > 0 ? -0.1 : 0.1) + pointer.x * 0.16 * pointer.strength + away * 0.5 + this.turn.yaw,
       0,
     );
   }
