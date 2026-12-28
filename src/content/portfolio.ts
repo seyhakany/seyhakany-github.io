@@ -1,0 +1,163 @@
+import type { StaticImageData } from "next/image";
+import academy from "../../public/images/projects/PathmazingAcademy.png";
+import vipSports from "../../public/images/projects/VIPSPORT.png";
+import stars from "../../public/images/projects/stars.png";
+import seaGames from "../../public/images/projects/SEAGAME.png";
+import bquest from "../../public/images/projects/bquest.svg";
+import khmerCare from "../../public/images/projects/khmer-care.svg";
+import reactLogo from "../../public/images/tech/react.png";
+import vueLogo from "../../public/images/tech/vue.png";
+import angularLogo from "../../public/images/tech/angular.png";
+
+export const person = {
+  name: "Seyhakany Chheng",
+  role: "Lead web developer",
+  summary:
+    "Meticulous web developer with over 6 years of front-end experience and a passion for responsive website design.",
+  links: {
+    linkedIn: "https://www.linkedin.com/in/chheng-seyhakany-1975a814a",
+    facebook: "https://www.facebook.com/seyha.kany.1",
+    github: "https://github.com/seyhakany",
+  },
+} as const;
+
+export type Project = {
+  id: string;
+  name: string;
+  year: string;
+  image: StaticImageData;
+  /** Colours taken from the project's own logo, used on its 3D screen. */
+  colors: [string, string];
+  summary: string;
+  details?: string;
+  live?: string;
+};
+
+export const projects: Project[] = [
+  {
+    id: "pathmazing-academy",
+    name: "Pathmazing Academy",
+    year: "2024",
+    image: academy,
+    colors: ["#0a5fa8", "#f2b91d"],
+    summary:
+      "Join our transformative training program to enhance your skills for the future, expand your professional network, and increase your value in the job market.",
+    details:
+      "We offer more than just professional training; we're here to help you become your best self.",
+    live: "https://pathmazingacademy.com/km",
+  },
+  {
+    id: "vip-sports",
+    name: "VIPSPORT",
+    year: "2024",
+    image: vipSports,
+    colors: ["#1f3a63", "#c9a04a"],
+    summary:
+      "A VIP gateway offering exclusive and privileged access for sports fans and enthusiasts to join NOCC sports events, non-sport events, and other collaborative events.",
+    live: "https://vipsports.com.kh/",
+  },
+  {
+    id: "stars-landing",
+    name: "STARS (Landing)",
+    year: "2024",
+    image: stars,
+    colors: ["#0b3fc4", "#f5b81f"],
+    summary:
+      "STARS by Pathmazing is an employee engagement app that specializes in gamification and HR solutions, with the aim of elevating employee experience across enterprises.",
+    live: "https://starsreward.com/en",
+  },
+  {
+    id: "gms-tms",
+    name: "GMS and TMS",
+    year: "2023",
+    image: seaGames,
+    colors: ["#0b7cc1", "#d99a1c"],
+    summary:
+      "GMS (Game Management System) manages entry by name and entry by number for the 11 countries that took part in the 32nd SEA Games. TMS (Ticketing Management System) manages tickets for all of its sports.",
+    details:
+      "GMS also covers catering, transportation, card control, accreditation registration, arrivals and departures, and more.",
+  },
+  {
+    id: "bquest",
+    name: "BQuest",
+    year: "2022",
+    image: bquest,
+    colors: ["#004a98", "#5bb4e8"],
+    summary:
+      "BQuest is a do-it-yourself estate planning tool: a digital way to ensure the things you value will legally make it into the right hands after you're gone.",
+    details:
+      "You can catalog your possessions into a secure digital vault, which automatically updates your estate summary, your letter of wishes, your will, or your declaration of trust. Update it at any time.",
+    live: "https://bquest.io/",
+  },
+  {
+    id: "khmercare",
+    name: "KhmerCare",
+    year: "2022",
+    image: khmerCare,
+    colors: ["#36a52c", "#f59b1b"],
+    summary:
+      "Cambodia's first crowdfunding platform. Help support local causes and the people you love from near and far.",
+    details:
+      "KhmerCare is a trusted and fully transparent system created to simplify making an immediate impact on people's lives.",
+    live: "https://khmercare.com/",
+  },
+  {
+    id: "stars-portal",
+    name: "Stars (Portal)",
+    year: "2019",
+    image: stars,
+    colors: ["#0b3fc4", "#f5b81f"],
+    summary:
+      "An HR tool that increases employee engagement through timely recognition. Its reward program recognizes and motivates staff by awarding “Stars”, much like a loyalty program.",
+    details:
+      "Stars are typically awarded by managers, but other staff members may award them as well, which mimics a 360-degree feedback mechanism. Staff members may use their Stars to bid in an auction or redeem rewards from an integrated catalog of prizes.",
+  },
+];
+
+export const experience = {
+  company: "Pathmazing Inc",
+  period: "Sep 2019 to present",
+  roles: ["Intern", "Junior web developer", "Senior web developer", "Lead web developer"],
+} as const;
+
+export const education = {
+  degree: "Bachelor of Computer Science",
+  school: "Royal University of Phnom Penh",
+  period: "2014 to 2018",
+} as const;
+
+export type Skill = {
+  id: "react" | "vue" | "angular";
+  name: string;
+  versions: string;
+  level: "High" | "Medium" | "Low";
+  description: string;
+  image: StaticImageData;
+};
+
+export const skills: Skill[] = [
+  {
+    id: "react",
+    name: "React",
+    versions: "React 16 and later, Next.js",
+    level: "High",
+    description: "Used on a lot of projects.",
+    image: reactLogo,
+  },
+  {
+    id: "vue",
+    name: "Vue",
+    versions: "Vue 2, Nuxt",
+    level: "Medium",
+    description: "Used on a project for a US client.",
+    image: vueLogo,
+  },
+  {
+    id: "angular",
+    name: "Angular",
+    versions: "Angular 6",
+    level: "Low",
+    description: "Used to maintain an existing web application.",
+    image: angularLogo,
+  },
+];

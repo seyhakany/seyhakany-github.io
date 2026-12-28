@@ -1,38 +1,46 @@
 {
-  "name": "nextjs-with-mui",
-  "version": "0.1.0",
+  "name": "seyhakany-portfolio",
+  "version": "1.0.0",
   "private": true,
+  "packageManager": "yarn@1.22.22",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "build": "next build && node scripts/apply-csp.mjs",
+    "preview": "node scripts/serve-out.mjs",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "brand": "node scripts/brand/build-logos.mjs && node scripts/brand/build-glb.mjs"
   },
   "dependencies": {
-    "@emotion/react": "^11.11.1",
-    "@emotion/styled": "^11.11.0",
-    "@mui/icons-material": "^5.14.0",
-    "@mui/material": "^5.14.0",
-    "@mui/styled-engine-sc": "^5.12.0",
-    "@next/font": "^13.4.10",
-    "@types/node": "20.3.3",
-    "@types/react": "18.2.14",
-    "@types/react-dom": "18.2.6",
-    "@uidotdev/usehooks": "^2.0.1",
-    "eslint": "8.44.0",
-    "eslint-config-next": "13.4.8",
-    "lodash": "^4.17.21",
-    "next": "13.4.8",
-    "popmotion-react": "^2.1.1",
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
-    "react-pose": "^4.0.10",
-    "react-rough-notation": "^1.0.5",
-    "sass": "^1.64.1",
-    "styled-components": "^6.0.4",
-    "typescript": "5.1.6"
+    "@emotion/react": "11.14.0",
+    "@emotion/styled": "11.14.1",
+    "@mui/icons-material": "9.6.0",
+    "@mui/material": "9.6.0",
+    "@react-three/fiber": "9.8.2",
+    "motion": "15.0.3",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-rough-notation": "1.0.8",
+    "three": "0.188.0"
   },
   "devDependencies": {
-    "@types/lodash": "^4.14.196"
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3",
+    "vite": "8",
+    "vitest": "5.1.2"
   }
 }

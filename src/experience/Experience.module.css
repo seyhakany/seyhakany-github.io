@@ -1,0 +1,43 @@
+.canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease-out;
+}
+
+:global([data-scene="ready"]) .canvas {
+  opacity: 1;
+}
+
+.illustration {
+  position: absolute;
+  z-index: 0;
+  top: 12svh;
+  left: 50%;
+  width: min(86vw, 30rem);
+  translate: -50% 0;
+  transition: opacity 400ms ease-out;
+}
+
+.illustration svg {
+  display: block;
+  width: 100%;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+:global([data-scene="ready"]) .illustration {
+  opacity: 0;
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 11/10) {
+  .illustration {
+    top: 50svh;
+    left: auto;
+    right: 5vw;
+    width: 44vw;
+    translate: 0 -50%;
+  }
+}

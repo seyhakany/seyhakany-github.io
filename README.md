@@ -1,34 +1,68 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Seyhakany Chheng's portfolio
 
-## Getting Started
+The home page keeps the classic design. The new version lives at `/new/`, and a button on each
+opens the other with a page turn made from cross-page view transitions. To make the new version
+the home page, swap the two pages in `src/app`.
 
-First, run the development server:
+The new version is a static page with a scroll-driven 3D scene. 600 tiles form a browser window, then
+re-form for each section: a floor for the projects, four steps for the career, a logo for
+each framework, and finally the SK mark.
+
+Built with Next.js (static export), React, Three.js through React Three Fiber, and Motion.
+
+## Run it
+
+Node.js 22.12 or later and Yarn 1 are required.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
+yarn install
+yarn dev          # http://localhost:3000
+yarn build        # static site in out/, with a Content Security Policy in every page
+yarn preview      # serves out/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Check it
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+yarn typecheck
+yarn lint
+yarn test         # unit tests
+yarn build && yarn test:e2e
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+The browser tests need `yarn playwright install chromium` once. Set `CHROMIUM_PATH` to use an
+installed Chromium instead.
 
-## Learn More
+## Where things are
 
-To learn more about Next.js, take a look at the following resources:
+| Path | Contents |
+| --- | --- |
+| `src/classic` | The classic home page, built with MUI and Emotion |
+| `src/styles/turn-page.css` | The page turn between the two versions |
+| `src/content` | All text, links and project data |
+| `src/components` | Page sections and controls, animated with Motion |
+| `src/experience/stages.ts` | The stops along the journey, one per `data-stage` section |
+| `src/experience/animation` | Camera poses and movement |
+| `src/experience/formations` | The shapes the tiles take |
+| `src/experience/materials` | Materials, shaders and studio reflections |
+| `src/experience/interaction` | Pointer tracking and section visibility |
+| `src/experience/quality` | Device tiers, frame rate guard and WebGL detection |
+| `src/experience/scene` | Scene parts, each with its own cleanup |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+To add a project, add it to `src/content/portfolio.ts`. The page, camera and scene follow.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## Brand
 
-## Deploy on Vercel
+The SK mark is 21 points in `src/components/brand/geometry.json`. Every logo file, icon and 3D
+model comes from them, so change the points and run `yarn brand` (Node.js 22.18 or later) to
+rebuild `public/brand`, icons included. The renders in `public/brand/images` and
+`public/brand/images/social.png` are made separately and need replacing by hand.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `BrandMark` is the flat logo, and the one to use by default.
+- `BrandLogo3D` is the animated logo. It loads Three.js on demand and falls back to `BrandMark`.
+- `BrandIntro` is the loading animation, shown once per session and never with reduced motion.
+- `/identity/` is the guidelines page, with downloads.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+## Deployment
+
+Pushing to `main` publishes to GitHub Pages through `.github/workflows/nextjs.yml`.

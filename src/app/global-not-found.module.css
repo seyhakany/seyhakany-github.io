@@ -1,0 +1,27 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 100svh;
+  padding: var(--gutter);
+}
+
+.mark {
+  height: 3rem;
+  margin-bottom: 2rem;
+}
+
+.page h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 8vw, 6rem);
+  font-stretch: 128%;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.page a {
+  font-weight: 600;
+  text-underline-offset: 0.3em;
+}
