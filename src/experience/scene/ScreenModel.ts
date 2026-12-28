@@ -3,10 +3,13 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Project } from "@/content/portfolio";
 import { createScreenMaterial } from "../materials/screen";
+import { easeTravel } from "../animation/poses";
+import { Reading } from "../animation/Reading";
 import { clamp, damp, smoothstep } from "../math";
 import type { Runtime } from "../runtime";
 import { FIRST_PROJECT, projectPosition } from "../stages";
 
+const SCREEN_RATIO = 800 / 1280;
 const MAX_YAW = 1.15;
 const MAX_PITCH = 0.45;
 const DOTS = ["#7038f5", "#2f6bff", "#22d3ee"];
@@ -49,6 +52,7 @@ export class ScreenModel {
   readonly stage: number;
   private readonly material;
   private readonly rest;
+  private readonly reading = new Reading(0);
   private hovered = false;
   /** Turned by the visitor's hand, in radians. Springs back when let go. */
   private readonly turn = { yaw: 0, pitch: 0 };
@@ -69,6 +73,10 @@ export class ScreenModel {
 
   setTexture(texture: Texture | null) {
     this.material.uniforms.uMap.value = texture;
+    if (!texture) return;
+    // A tall picture shows one screenful at a time.
+    const { width, height } = texture.image as { width: number; height: number };
+    this.material.uniforms.uWindow.value = Math.min(1, (width * SCREEN_RATIO) / height);
   }
 
   setHover(hovered: boolean, uv?: Vector2) {
@@ -92,8 +100,11 @@ export class ScreenModel {
     this.group.visible = Math.abs(away) < 0.9;
     if (!this.group.visible) return;
 
-    const { uReveal, uHover, uTime, uMap } = this.material.uniforms;
-    uReveal.value = uMap.value ? 1 - smoothstep(0.12, 0.8, Math.abs(away)) : 0;
+    const { uReveal, uHover, uTime, uMap, uWindow, uScroll } = this.material.uniforms;
+    const dive = runtime.dive.index === this.index ? easeTravel(runtime.dive.amount) : 0;
+    uReveal.value = uMap.value ? Math.max(dive, 1 - smoothstep(0.12, 0.8, Math.abs(away))) : 0;
+    // Back to the top before the camera arrives, because the project's page starts there too.
+    uScroll.value = this.reading.advance(Math.abs(away) < 0.5, 1 / uWindow.value, still ? 0 : runtime.delta) * (1 - dive);
     uTime.value = runtime.time;
     uHover.value = still ? 0 : damp(uHover.value, this.hovered ? 1 : 0, 7, runtime.delta);
 
@@ -101,15 +112,15 @@ export class ScreenModel {
     const { pointer, time } = runtime;
     const float = still ? 0 : Math.sin(time * 0.7 + this.index) * 0.07;
     // Screens rise out of the floor on arrival and sink back into it on departure.
-    const sunk = smoothstep(0.35, 0.9, Math.abs(away)) * 6.5;
-    this.group.position.set(x, y - sunk + float + uHover.value * 0.1, z + uHover.value * 0.35);
+    const sunk = smoothstep(0.35, 0.9, Math.abs(away)) * 6.5 * (1 - dive);
+    this.group.position.set(x, y - sunk + (float + uHover.value * 0.1) * (1 - dive), z + uHover.value * 0.35 * (1 - dive));
     const pace = this.held.active ? 16 : 4.5;
     // Still pictures have no time to move through, so the screen goes straight to the hand.
     this.turn.yaw = still ? this.held.yaw : damp(this.turn.yaw, this.held.yaw, pace, runtime.delta);
     this.turn.pitch = still ? this.held.pitch : damp(this.turn.pitch, this.held.pitch, pace, runtime.delta);
     this.group.rotation.set(
-      -pointer.y * 0.1 * pointer.strength + this.turn.pitch,
-      (x > 0 ? -0.1 : 0.1) + pointer.x * 0.16 * pointer.strength + away * 0.5 + this.turn.yaw,
+      (-pointer.y * 0.1 * pointer.strength + this.turn.pitch) * (1 - dive),
+      ((x > 0 ? -0.1 : 0.1) + pointer.x * 0.16 * pointer.strength + away * 0.5 + this.turn.yaw) * (1 - dive),
       0,
     );
   }

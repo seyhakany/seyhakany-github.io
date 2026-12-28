@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import { useContent } from "@/components/language/languageStore";
 import glass from "@/components/ui/Glass.module.css";
 import { LensFilter, useLens } from "@/components/ui/Lens";
 import { useGlassDrag } from "@/components/ui/useGlassDrag";
@@ -7,8 +8,8 @@ import { classicHref, newVersionHref } from "@/content/site";
 import styles from "./VersionToggle.module.css";
 
 const versions = [
-  { id: "classic", label: "Classic", name: "Classic version", href: classicHref },
-  { id: "new", label: "New", name: "New version", href: newVersionHref },
+  { id: "classic", href: classicHref },
+  { id: "new", href: newVersionHref },
 ] as const;
 
 type VersionId = (typeof versions)[number]["id"];
@@ -40,6 +41,9 @@ function useScrolledDown() {
  * clear lens when touched and can be dragged. On phones it shrinks while reading.
  */
 export function VersionToggle({ current }: { current: VersionId }) {
+  const { text } = useContent();
+  const labels = { classic: text.classic, new: text.newVersion };
+  const names = { classic: text.classicName, new: text.newName };
   const bar = useRef<HTMLElement>(null);
   const drop = useRef<HTMLSpanElement>(null);
   const link = useRef<HTMLAnchorElement>(null);
@@ -80,6 +84,7 @@ export function VersionToggle({ current }: { current: VersionId }) {
       data-chosen={chosen}
       data-lifted={lifted || undefined}
       aria-label="Portfolio version"
+      data-snow=""
       {...handlers}
     >
       {barLens && <LensFilter id={barFilter} lens={barLens} bend={34} frost={7} saturation={1.8} />}
@@ -96,7 +101,7 @@ export function VersionToggle({ current }: { current: VersionId }) {
         style={lifted && dropLens ? { backdropFilter: `url("#${dropFilter}")` } : undefined}
         aria-hidden
       />
-      {versions.map(({ id, label, name, href }) =>
+      {versions.map(({ id, href }) =>
         id === current ? (
           <span
             key={id}
@@ -105,7 +110,7 @@ export function VersionToggle({ current }: { current: VersionId }) {
             data-chosen={id === chosen || undefined}
             aria-current="page"
           >
-            {label}
+            {labels[id]}
           </span>
         ) : (
           <a
@@ -115,12 +120,12 @@ export function VersionToggle({ current }: { current: VersionId }) {
             data-option
             data-chosen={id === chosen || undefined}
             href={href}
-            aria-label={name}
+            aria-label={names[id]}
             draggable={false}
             onClick={(event) => choose(event, id)}
             data-switch-version
           >
-            {label}
+            {labels[id]}
           </a>
         ),
       )}

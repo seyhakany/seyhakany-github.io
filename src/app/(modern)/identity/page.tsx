@@ -65,7 +65,7 @@ const downloads = [
 
 export default function BrandPage() {
   return (
-    <main className={styles.page}>
+    <main lang="en" className={styles.page}>
       <section className={styles.opening}>
         <Link href="/new/" className={styles.home} aria-label={`${person.name}, home page`}>
           <BrandMark tone="mono" />

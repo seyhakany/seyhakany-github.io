@@ -1,5 +1,6 @@
 import { Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Shape, ShapeGeometry, type Texture } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { Reading } from "../animation/Reading";
 import { clamp, damp, smoothstep } from "../math";
 import type { Runtime } from "../runtime";
 import { FIRST_PROJECT, projectPosition } from "../stages";
@@ -49,6 +50,7 @@ export class PhoneModel {
   private readonly material = new MeshBasicMaterial({ color: "#10153c" });
   private readonly rest;
   private readonly side: number;
+  private readonly reading = new Reading(1.2);
   private readonly turn = { yaw: 0, pitch: 0 };
   private readonly held = { yaw: 0, pitch: 0, active: false };
 
@@ -66,6 +68,12 @@ export class PhoneModel {
   }
 
   setTexture(texture: Texture | null) {
+    if (texture) {
+      // A tall picture shows one screenful at a time.
+      const { width, height } = texture.image as { width: number; height: number };
+      texture.repeat.y = Math.min(1, (width * HEIGHT) / WIDTH / height);
+      texture.offset.y = 1 - texture.repeat.y;
+    }
     this.material.map = texture;
     this.material.color.set(texture ? "#ffffff" : "#10153c");
     this.material.needsUpdate = true;
@@ -91,7 +99,12 @@ export class PhoneModel {
     const { pointer, time } = runtime;
     const float = still ? 0 : Math.sin(time * 0.9 + this.index + 2) * 0.08;
     // Follows the big screen a moment later, so the two read as separate objects.
-    const sunk = smoothstep(0.22, 0.8, Math.abs(away)) * 7;
+    const sunk = smoothstep(0.22, 0.8, Math.abs(away)) * 7 + (runtime.dive.index === this.index ? runtime.dive.amount * 6 : 0);
+    const { map } = this.material;
+    if (map) {
+      const scroll = this.reading.advance(Math.abs(away) < 0.5, 1 / map.repeat.y, still ? 0 : runtime.delta);
+      map.offset.y = (1 - map.repeat.y) * (1 - scroll);
+    }
     const { x, y, z } = this.rest;
     this.group.position.set(x + this.side * 2.4, y - 0.95 - sunk + float, z + 1.05);
     this.group.rotation.set(

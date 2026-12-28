@@ -2,6 +2,7 @@
 import { useMotionValueEvent } from "motion/react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useStage } from "@/components/StageProvider";
+import { useContent } from "@/components/language/languageStore";
 import glass from "@/components/ui/Glass.module.css";
 import { LensFilter, useLens } from "@/components/ui/Lens";
 import { useGlassDrag } from "@/components/ui/useGlassDrag";
@@ -22,6 +23,7 @@ function sectionAt(stage: number): NavigationId {
 /** The page's sections. The highlight behaves like the version switch: it lifts, slides and drags. */
 export function SectionNav() {
   const stage = useStage();
+  const { navigation: labels } = useContent();
   const list = useRef<HTMLUListElement>(null);
   const drop = useRef<HTMLSpanElement>(null);
   const filter = useId();
@@ -82,7 +84,7 @@ export function SectionNav() {
         aria-hidden
       />
       <ul className={styles.list} ref={list}>
-        {navigation.map(({ id, label, color }) => (
+        {navigation.map(({ id, color }) => (
           <li key={id} data-section={id}>
             <a
               href={`#${id}`}
@@ -92,7 +94,7 @@ export function SectionNav() {
               onClick={() => head(id)}
             >
               <span className={styles.dot} style={{ background: color }} />
-              <span className={styles.label}>{label}</span>
+              <span className={styles.label}>{labels[id]}</span>
             </a>
           </li>
         ))}

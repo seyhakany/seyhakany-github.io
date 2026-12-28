@@ -1,6 +1,7 @@
 "use client";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import type { PointerEvent, ReactNode } from "react";
+import { useContent } from "@/components/language/languageStore";
 import styles from "./ui.module.css";
 
 const SPRING = { stiffness: 260, damping: 22, mass: 0.6 };
@@ -13,6 +14,7 @@ export function ActionLink({ href, children, primary = false, describes }: {
   /** Extra words for screen readers when the visible label needs context. */
   describes?: string;
 }) {
+  const { text } = useContent();
   const isEmail = href.startsWith("mailto:");
   const reducedMotion = useReducedMotion();
   const x = useSpring(useMotionValue(0), SPRING);
@@ -43,7 +45,7 @@ export function ActionLink({ href, children, primary = false, describes }: {
       {children}
       <span className="visually-hidden">
         {describes ? ` ${describes}` : ""}
-        {isEmail ? "" : " (opens in a new tab)"}
+        {isEmail ? "" : ` ${text.newTab}`}
       </span>
     </motion.a>
   );

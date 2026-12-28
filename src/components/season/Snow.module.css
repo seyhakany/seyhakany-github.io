@@ -1,0 +1,46 @@
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* On the same line as the version switch, whose place every section keeps free. */
+.button {
+  position: fixed;
+  right: clamp(0.75rem, 2vw, 1.25rem);
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow:
+    inset 1px 1px 0.5px var(--glass-edge),
+    inset -1px -1px 0.5px var(--glass-echo),
+    0 0.5rem 1.75rem -0.5rem rgb(2 4 20 / 0.4);
+  color: var(--text);
+  cursor: pointer;
+  transition: scale 200ms;
+}
+
+.button:hover {
+  scale: 1.08;
+}
+
+.button:active {
+  scale: 0.92;
+}
+
+/* The scene sets this on devices too slow for movement. */
+:global([data-still]) .snow,
+:global([data-still]) .button {
+  display: none;
+}

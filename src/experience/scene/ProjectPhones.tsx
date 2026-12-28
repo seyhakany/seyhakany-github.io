@@ -3,7 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import type { StaticImageData } from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { SRGBColorSpace, TextureLoader } from "three";
-import { openPicture } from "@/components/picture/pictureStore";
+import { openProject } from "@/components/project/projectStore";
 import { projects } from "@/content/portfolio";
 import { useGrab } from "../interaction/useGrab";
 import type { Runtime } from "../runtime";
@@ -57,7 +57,7 @@ function ProjectPhone({ id, picture, index, runtime, parts, still }: Props) {
       phone.letGo();
       invalidate();
     },
-    onTap: () => openPicture(id, "phone"),
+    onTap: () => openProject(id),
   });
   return <primitive object={phone.group} {...handlers} />;
 }
@@ -66,12 +66,12 @@ export function ProjectPhones({ runtime, still }: { runtime: Runtime; still: boo
   const parts = useMemo(() => new PhoneParts(), []);
   useEffect(() => () => parts.dispose(), [parts]);
   return projects.map(
-    ({ id, phoneScreenshot }, index) =>
-      phoneScreenshot && (
+    ({ id, phonePage }, index) =>
+      phonePage && (
         <ProjectPhone
           key={id}
           id={id}
-          picture={phoneScreenshot}
+          picture={phonePage}
           index={index}
           runtime={runtime}
           parts={parts}

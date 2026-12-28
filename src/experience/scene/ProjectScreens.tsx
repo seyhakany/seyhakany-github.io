@@ -1,7 +1,7 @@
 "use client";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
-import { openPicture } from "@/components/picture/pictureStore";
+import { openProject } from "@/components/project/projectStore";
 import { projects, type Project } from "@/content/portfolio";
 import { useGrab } from "../interaction/useGrab";
 import type { Runtime } from "../runtime";
@@ -63,7 +63,7 @@ function ProjectScreen({ project, index, runtime, parts, still }: ScreenProps) {
       screen.letGo();
       invalidate();
     },
-    onTap: () => openPicture(project.id),
+    onTap: () => openProject(project.id),
   });
   return <primitive object={screen.group} {...handlers} />;
 }

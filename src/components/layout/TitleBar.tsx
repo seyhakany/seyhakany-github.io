@@ -1,6 +1,7 @@
 "use client";
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { BrandMark } from "@/components/brand/BrandMark";
+import { toggleLanguage, useContent, useLanguage } from "@/components/language/languageStore";
 import { toggleTheme, useThemeName } from "@/components/theme/themeStore";
 import { Glass } from "@/components/ui/Glass";
 import { SectionNav } from "./SectionNav";
@@ -19,7 +20,7 @@ export function TitleBar() {
       transition={{ duration: 0.6, delay: 0.15, ease: [0.2, 0.8, 0.2, 1] }}
       data-reveal
     >
-      <Glass radius={26} bezel={14}>
+      <Glass radius={26} bezel={14} snow>
         <nav aria-label="Main" className={styles.nav}>
           <a href="#home" className={styles.brand} aria-label="Seyhakany Chheng, back to top">
             <span data-brand-home>
@@ -29,8 +30,11 @@ export function TitleBar() {
           <SectionNav />
         </nav>
       </Glass>
-      <Glass radius={26} bezel={14}>
-        <ThemeToggle />
+      <Glass radius={26} bezel={14} snow>
+        <div className={styles.controls}>
+          <LanguageToggle />
+          <ThemeToggle />
+        </div>
       </Glass>
       <motion.div className={styles.progress} style={{ scaleX: progress }} aria-hidden />
     </motion.header>
@@ -43,15 +47,33 @@ const icons = {
     "M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9ZM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8",
 };
 
+function LanguageToggle() {
+  const { text } = useContent();
+  const other = useLanguage() === "en" ? "km" : "en";
+  return (
+    <motion.button
+      type="button"
+      className={`${styles.toggle} ${styles.language}`}
+      onClick={toggleLanguage}
+      whileTap={{ scale: 0.9 }}
+      lang={other}
+      aria-label={text.otherLanguage}
+    >
+      <span>{text.otherLanguageShort}</span>
+    </motion.button>
+  );
+}
+
 function ThemeToggle() {
   const theme = useThemeName();
+  const { text } = useContent();
   return (
     <motion.button
       type="button"
       className={styles.toggle}
       onClick={toggleTheme}
       whileTap={{ scale: 0.9 }}
-      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={theme === "dark" ? text.toLight : text.toDark}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.svg

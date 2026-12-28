@@ -11,10 +11,12 @@ type GlassProps = {
   radius?: number;
   /** Width of the bent edge in pixels. */
   bezel?: number;
+  /** Whether snow settles on it in winter. */
+  snow?: boolean;
 };
 
 /** A sheet of glass: it frosts and tints what is behind it and bends it along the edges. */
-export function Glass({ children, className = "", radius = 28, bezel = 22 }: GlassProps) {
+export function Glass({ children, className = "", radius = 28, bezel = 22, snow }: GlassProps) {
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
   const lens = useLens(ref, radius, bezel);
@@ -27,6 +29,7 @@ export function Glass({ children, className = "", radius = 28, bezel = 22 }: Gla
       ref={ref}
       className={`${styles.glass} ${className}`}
       style={{ borderRadius: radius }}
+      data-snow={snow ? "" : undefined}
       onPointerMove={(event) => {
         if (event.pointerType === "touch") return;
         const box = event.currentTarget.getBoundingClientRect();

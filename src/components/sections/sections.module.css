@@ -95,11 +95,11 @@
 .sectionTitle,
 .projectName {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), var(--font-khmer), sans-serif;
   font-stretch: 128%;
   font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.025em;
+  line-height: var(--display-leading, 0.98);
+  letter-spacing: var(--display-spacing, -0.025em);
   text-wrap: balance;
 }
 
@@ -153,31 +153,6 @@
   text-underline-offset: 0.3em;
 }
 
-.cardBody p + div > .detailsButton {
-  margin-top: -0.6rem;
-}
-
-.detailsButton {
-  min-height: 2.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-  cursor: pointer;
-}
-
-.details {
-  overflow: hidden;
-}
-
-.details p {
-  margin: 0.25rem 0 0;
-}
-
 /* Logos are part of the 3D scene, so the flat versions only show without it. */
 .preview {
   display: block;
@@ -204,10 +179,6 @@
 
 :global([data-scene="ready"]) .hint {
   display: block;
-}
-
-:global([data-scene="ready"][data-still]) .hintMoving {
-  display: none;
 }
 
 :global([data-scene="ready"]) .preview,
@@ -263,7 +234,7 @@
   display: block;
   margin-bottom: 0.4rem;
   color: var(--text);
-  font-family: var(--font-display);
+  font-family: var(--font-display), var(--font-khmer), sans-serif;
   font-size: clamp(2.4rem, 4.2vw, 3.9rem);
   font-stretch: 128%;
   font-weight: 800;

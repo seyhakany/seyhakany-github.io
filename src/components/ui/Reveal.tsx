@@ -24,6 +24,8 @@ export function MaskedText({ text, delay = 0, immediate = false }: { text: strin
   const words = text.split(" ");
   return (
     <motion.span
+      // Other words uncover themselves anew, for example after a change of language.
+      key={text}
       className={styles.masked}
       initial="hidden"
       {...(immediate

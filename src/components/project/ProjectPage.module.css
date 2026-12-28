@@ -1,0 +1,258 @@
+.page {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: var(--page);
+  color: var(--text);
+}
+
+.page[open] {
+  animation: page-in 320ms ease-out;
+}
+
+.page[data-leaving] {
+  opacity: 0;
+  transition: opacity 240ms ease-in;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.close {
+  position: fixed;
+  top: max(0.85rem, env(safe-area-inset-top));
+  right: clamp(0.75rem, 2vw, 1.5rem);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--glass-solid);
+  box-shadow:
+    inset 1px 1px 0.5px var(--glass-edge),
+    0 0.5rem 1.5rem -0.5rem rgb(2 4 20 / 0.6);
+  color: inherit;
+  cursor: pointer;
+}
+
+/* The picture fades into the page, so the 3D screen seems to open up into it. */
+.cover {
+  position: relative;
+  height: min(62svh, 62.5vw);
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 62% 0 0;
+  background: linear-gradient(transparent, var(--page) 96%);
+}
+
+.cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.cover[data-logo] {
+  background:
+    radial-gradient(circle at 0 100%, color-mix(in srgb, var(--from) 60%, transparent), transparent 62vw),
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--to) 60%, transparent), transparent 62vw),
+    #ffffff;
+}
+
+.cover[data-logo] img {
+  position: absolute;
+  inset: 14% 25% 36%;
+  width: 50%;
+  height: 50%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.body {
+  position: relative;
+  z-index: 1;
+  max-width: 78rem;
+  margin: -1.5rem auto 0;
+  padding: 0 var(--gutter) 4rem;
+}
+
+.title {
+  max-width: 14ch;
+  margin: 0;
+  font-family: var(--font-display), var(--font-khmer), sans-serif;
+  font-size: clamp(2.4rem, 7vw, 5.5rem);
+  font-stretch: 128%;
+  font-weight: 800;
+  line-height: var(--display-leading, 0.98);
+  letter-spacing: var(--display-spacing, -0.025em);
+  text-wrap: balance;
+}
+
+.year {
+  margin: 1rem 0 0;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.story {
+  max-width: 40rem;
+}
+
+.summary {
+  margin-top: 0.5rem;
+  font-size: clamp(1.2rem, 1.9vw, 1.5rem);
+  line-height: 1.45;
+}
+
+.facts {
+  display: grid;
+  gap: 1rem;
+  margin: 2rem 0;
+}
+
+.facts dt {
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.pictures {
+  display: grid;
+  gap: 2rem;
+  margin-top: 3.5rem;
+}
+
+.pictures figure {
+  margin: 0;
+}
+
+.pictures figcaption {
+  margin-top: 0.75rem;
+  color: var(--text-soft);
+}
+
+/* Each picture is the whole home page, scrolled like the real one. */
+.window {
+  overflow: hidden auto;
+  border: 0.5rem solid #1a2154;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  scrollbar-width: thin;
+}
+
+.window img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.computer .window {
+  aspect-ratio: 16 / 10;
+}
+
+.phone {
+  width: min(70vw, 17rem);
+}
+
+.phone .window {
+  aspect-ratio: 390 / 844;
+  border-radius: 2.25rem;
+  scrollbar-width: none;
+}
+
+.neighbours {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 4rem;
+}
+
+.neighbours button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.neighbours button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.neighbours button:last-child {
+  text-align: right;
+}
+
+.neighbours span {
+  display: block;
+  color: var(--text-soft);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+:global(html:has(dialog[open])) {
+  overflow: hidden;
+}
+
+@media (min-width: 900px) {
+  .introduction {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    column-gap: 4rem;
+  }
+
+  .title {
+    font-size: clamp(2.6rem, 4.6vw, 4.6rem);
+  }
+
+  .year {
+    grid-column: 1;
+  }
+
+  .story {
+    grid-row: 1 / span 3;
+    grid-column: 2;
+  }
+
+  .pictures {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    align-items: start;
+    gap: 3rem;
+  }
+
+  .phone {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page[open] {
+    animation: none;
+  }
+}

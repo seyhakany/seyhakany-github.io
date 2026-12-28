@@ -1,4 +1,5 @@
 import type { ThemeName } from "../runtime";
+import type { Writing } from "./writing";
 
 export const TILE_COUNT = 600;
 
@@ -28,6 +29,8 @@ export type FormationContext = {
   spins: readonly { angle: number }[];
   /** How far each career step is raised, from 0 to 1. */
   steps: readonly number[];
+  /** What the tiles of the contact section show. */
+  writing: Writing;
 };
 
 export type Formation = {

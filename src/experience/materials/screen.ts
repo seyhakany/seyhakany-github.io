@@ -10,6 +10,9 @@ export function createScreenMaterial(map: Texture | null, tint: string) {
       uHover: { value: 0 },
       uPointer: { value: new Vector2(0.5, 0.5) },
       uTime: { value: 0 },
+      /** Share of the picture's height that is on screen, and how far down it is scrolled. */
+      uWindow: { value: 1 },
+      uScroll: { value: 0 },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -25,6 +28,8 @@ export function createScreenMaterial(map: Texture | null, tint: string) {
       uniform float uHover;
       uniform vec2 uPointer;
       uniform float uTime;
+      uniform float uWindow;
+      uniform float uScroll;
       varying vec2 vUv;
 
       const vec2 GRID = vec2(24.0, 15.0);
@@ -48,7 +53,8 @@ export function createScreenMaterial(map: Texture | null, tint: string) {
         float ring = sin(d * 34.0 - uTime * 5.0) * exp(-d * 7.0) * uHover;
         vec2 uv = vUv + normalize(offset + 0.0001) * ring * 0.012;
 
-        vec3 picture = texture2D(uMap, uv).rgb;
+        float top = (1.0 - uWindow) * (1.0 - uScroll);
+        vec3 picture = texture2D(uMap, vec2(uv.x, top + clamp(uv.y, 0.0, 1.0) * uWindow)).rgb;
         picture += ring * 0.05;
         vec3 color = mix(uTint, picture, shown);
         gl_FragColor = vec4(color, 1.0);

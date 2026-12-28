@@ -5,9 +5,12 @@ import stars from "../../public/images/projects/stars.png";
 import academyScreen from "../../public/images/projects/academy-screen.webp";
 import starsScreen from "../../public/images/projects/stars-screen.webp";
 import khmerCareScreen from "../../public/images/projects/khmercare-screen.webp";
-import academyPhone from "../../public/images/projects/academy-phone.webp";
-import starsPhone from "../../public/images/projects/stars-phone.webp";
-import khmerCarePhone from "../../public/images/projects/khmercare-phone.webp";
+import academyPage from "../../public/images/projects/academy-page.webp";
+import academyPhonePage from "../../public/images/projects/academy-phone-page.webp";
+import starsPage from "../../public/images/projects/stars-page.webp";
+import starsPhonePage from "../../public/images/projects/stars-phone-page.webp";
+import khmerCarePage from "../../public/images/projects/khmercare-page.webp";
+import khmerCarePhonePage from "../../public/images/projects/khmercare-phone-page.webp";
 import seaGames from "../../public/images/projects/SEAGAME.png";
 import bquest from "../../public/images/projects/bquest.svg";
 import khmerCare from "../../public/images/projects/khmer-care.svg";
@@ -38,12 +41,17 @@ export type Project = {
   image: StaticImageData;
   /** The live site at 1280 by 800, shown instead of the logo. */
   screenshot?: StaticImageData;
-  /** The live site on a phone, 390 by 844. */
-  phoneScreenshot?: StaticImageData;
+  /** The live home page from top to bottom, on a computer and on a phone. */
+  page?: StaticImageData;
+  phonePage?: StaticImageData;
   /** Colours taken from the project's own logo, used on its 3D screen. */
   colors: [string, string];
   summary: string;
   details?: string;
+  /** Shown on the project's page once known. */
+  role?: string;
+  tools?: string[];
+  result?: string;
   live?: string;
 };
 
@@ -54,7 +62,8 @@ export const projects: Project[] = [
     year: "2024",
     image: academy,
     screenshot: academyScreen,
-    phoneScreenshot: academyPhone,
+    page: academyPage,
+    phonePage: academyPhonePage,
     colors: ["#0a5fa8", "#f2b91d"],
     summary:
       "Join our transformative training program to enhance your skills for the future, expand your professional network, and increase your value in the job market.",
@@ -78,7 +87,8 @@ export const projects: Project[] = [
     year: "2024",
     image: stars,
     screenshot: starsScreen,
-    phoneScreenshot: starsPhone,
+    page: starsPage,
+    phonePage: starsPhonePage,
     colors: ["#0b3fc4", "#f5b81f"],
     summary:
       "STARS by Pathmazing is an employee engagement app that specializes in gamification and HR solutions, with the aim of elevating employee experience across enterprises.",
@@ -113,7 +123,8 @@ export const projects: Project[] = [
     year: "2022",
     image: khmerCare,
     screenshot: khmerCareScreen,
-    phoneScreenshot: khmerCarePhone,
+    page: khmerCarePage,
+    phonePage: khmerCarePhonePage,
     colors: ["#36a52c", "#f59b1b"],
     summary:
       "Cambodia's first crowdfunding platform. Help support local causes and the people you love from near and far.",

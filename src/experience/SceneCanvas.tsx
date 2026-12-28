@@ -1,7 +1,8 @@
 "use client";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { NeutralToneMapping, PCFShadowMap } from "three";
+import { isCovered, subscribe } from "@/components/project/projectStore";
 import styles from "./Experience.module.css";
 import { observeStages } from "./interaction/observeStages";
 import { FrameRateGuard } from "./quality/FrameRateGuard";
@@ -60,6 +61,8 @@ export default function SceneCanvas({ stage, theme, reducedMotion, onReady, onLo
   }, []);
   // Without movement the scene shows one still picture per section, drawn on demand.
   const still = reducedMotion || tooSlow;
+  // A project's page hides the scene completely, so there is nothing to draw.
+  const covered = useSyncExternalStore(subscribe, isCovered, () => false);
   useEffect(() => {
     // Lets the page leave out hints about things that only happen in motion.
     document.documentElement.toggleAttribute("data-still", still);
@@ -73,7 +76,7 @@ export default function SceneCanvas({ stage, theme, reducedMotion, onReady, onLo
     <>
       <Canvas
         aria-hidden
-        frameloop={still ? "demand" : "always"}
+        frameloop={still || covered ? "demand" : "always"}
         dpr={[1, quality.maxPixelRatio]}
         shadows={{ enabled: quality.shadowMapSize > 0, type: PCFShadowMap }}
         gl={{ antialias: tier !== "low", powerPreference: "high-performance", toneMapping: NeutralToneMapping }}
@@ -90,7 +93,7 @@ export default function SceneCanvas({ stage, theme, reducedMotion, onReady, onLo
         <Playthings runtime={runtime} still={still} labelRef={labelRef} />
         <Particles runtime={runtime} theme={theme} count={quality.particles} />
         {quality.bloom && <Bloom enabled={theme === "dark"} />}
-        {!still && <FrameRateGuard onStruggling={reduceQuality} onHopeless={stopMovement} />}
+        {!still && !covered && <FrameRateGuard onStruggling={reduceQuality} onHopeless={stopMovement} />}
         <SceneEvents runtime={runtime} theme={theme} onReady={onReady} onLost={onLost} />
       </Canvas>
       <div ref={labelRef} className={styles.role} aria-hidden data-role-label />
