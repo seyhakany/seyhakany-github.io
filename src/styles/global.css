@@ -1,0 +1,106 @@
+/* Brand colours come first; everything else refers to them. */
+:root {
+  --purple: #7038f5;
+  --blue: #2f6bff;
+  --cyan: #22d3ee;
+  --silver: #c6ccda;
+  --bar-height: 3.25rem;
+  --gutter: clamp(1.25rem, 5vw, 5.5rem);
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #070a20;
+  --bar: rgb(4 6 26 / 0.94);
+  --text: #ffffff;
+  --text-soft: #c6ccda;
+  --surface: #1a2050;
+  --surface-strong: #262e6e;
+  --veil: rgb(7 10 32 / 0.72);
+  --focus: var(--cyan);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --silver: #8b94a8;
+  --page: #e4e7f6;
+  --bar: rgb(255 255 255 / 0.94);
+  --text: #0a0f2e;
+  --text-soft: #434b6b;
+  --surface: #ffffff;
+  --surface-strong: #dcdff6;
+  --veil: rgb(238 240 250 / 0.78);
+  --focus: var(--purple);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--surface-strong) var(--page);
+  text-size-adjust: 100%;
+}
+
+body {
+  position: relative;
+  margin: 0;
+  overflow-x: clip;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  transition: background-color 300ms, color 300ms;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.4rem;
+  left: 0.5rem;
+  z-index: 20;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--purple);
+  color: #ffffff;
+  font-weight: 600;
+  translate: 0 -200%;
+}
+
+.skip-link:focus {
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

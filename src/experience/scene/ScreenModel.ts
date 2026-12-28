@@ -1,0 +1,100 @@
+import { Group, Mesh, MeshStandardMaterial, PlaneGeometry, SphereGeometry, Color, Float32BufferAttribute, type Texture, type Vector2 } from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import type { Project } from "@/content/portfolio";
+import { createScreenMaterial } from "../materials/screen";
+import { damp, smoothstep } from "../math";
+import type { Runtime } from "../runtime";
+import { FIRST_PROJECT, projectPosition } from "../stages";
+
+const DOTS = ["#7038f5", "#2f6bff", "#22d3ee"];
+
+/** The three window buttons as one mesh with a colour per dot. */
+function createDotsGeometry() {
+  const dots = DOTS.map((hex, index) => {
+    const dot = new SphereGeometry(0.075, 16, 12);
+    dot.scale(1, 1, 0.5).translate(-2.55 + index * 0.24, 1.72, 0.16);
+    const { r, g, b } = new Color(hex);
+    const values = Array.from({ length: dot.attributes.position.count }, () => [r, g, b]).flat();
+    dot.setAttribute("color", new Float32BufferAttribute(values, 3));
+    return dot;
+  });
+  const merged = mergeGeometries(dots);
+  for (const dot of dots) dot.dispose();
+  return merged;
+}
+
+/** Geometry and materials shared by every screen. */
+export class ScreenParts {
+  readonly body = new RoundedBoxGeometry(5.6, 4, 0.3, 4, 0.14);
+  readonly face = new PlaneGeometry(5.3, 3.3125);
+  readonly dots = createDotsGeometry();
+  readonly bodyMaterial = new MeshStandardMaterial({ color: "#c6ccda", metalness: 0.6, roughness: 0.28 });
+  readonly dotsMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.25 });
+
+  dispose() {
+    this.body.dispose();
+    this.face.dispose();
+    this.dots.dispose();
+    this.bodyMaterial.dispose();
+    this.dotsMaterial.dispose();
+  }
+}
+
+/** One project's window: it assembles on arrival, follows the pointer and lifts on hover. */
+export class ScreenModel {
+  readonly group = new Group();
+  readonly stage: number;
+  private readonly material;
+  private readonly rest;
+  private hovered = false;
+
+  constructor(project: Project, private readonly index: number, parts: ScreenParts) {
+    this.stage = FIRST_PROJECT + index;
+    this.rest = projectPosition(index);
+    this.material = createScreenMaterial(null, project.colors[0]);
+    const body = new Mesh(parts.body, parts.bodyMaterial);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    const face = new Mesh(parts.face, this.material);
+    face.position.set(0, -0.2, 0.156);
+    this.group.add(body, new Mesh(parts.dots, parts.dotsMaterial), face);
+    this.group.visible = false;
+  }
+
+  setTexture(texture: Texture | null) {
+    this.material.uniforms.uMap.value = texture;
+  }
+
+  setHover(hovered: boolean, uv?: Vector2) {
+    this.hovered = hovered;
+    if (uv) this.material.uniforms.uPointer.value.copy(uv);
+  }
+
+  update(runtime: Runtime, still: boolean) {
+    const away = runtime.stage - this.stage;
+    this.group.visible = Math.abs(away) < 0.9;
+    if (!this.group.visible) return;
+
+    const { uReveal, uHover, uTime, uMap } = this.material.uniforms;
+    uReveal.value = uMap.value ? 1 - smoothstep(0.12, 0.8, Math.abs(away)) : 0;
+    uTime.value = runtime.time;
+    uHover.value = still ? 0 : damp(uHover.value, this.hovered ? 1 : 0, 7, runtime.delta);
+
+    const { x, y, z } = this.rest;
+    const { pointer, time } = runtime;
+    const float = still ? 0 : Math.sin(time * 0.7 + this.index) * 0.07;
+    // Screens rise out of the floor on arrival and sink back into it on departure.
+    const sunk = smoothstep(0.35, 0.9, Math.abs(away)) * 6.5;
+    this.group.position.set(x, y - sunk + float + uHover.value * 0.1, z + uHover.value * 0.35);
+    this.group.rotation.set(
+      -pointer.y * 0.1 * pointer.strength,
+      (x > 0 ? -0.1 : 0.1) + pointer.x * 0.16 * pointer.strength + away * 0.5,
+      0,
+    );
+  }
+
+  dispose() {
+    this.material.dispose();
+  }
+}

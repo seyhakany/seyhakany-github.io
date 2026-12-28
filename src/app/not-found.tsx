@@ -1,49 +1,15 @@
-"use client";
-import styled from "@emotion/styled";
-import React from "react";
-import { Press_Start_2P } from "@next/font/google";
-import CustomButton from "@/components/common/CustomButton";
-import { useRouter } from "next/navigation";
+import type { Metadata } from "next";
+import Link from "next/link";
+import styles from "./not-found.module.css";
 
-const pressStartP2Font = Press_Start_2P({
-  weight: "400",
-  display: "swap",
-  subsets: ["latin"],
-});
+export const metadata: Metadata = { title: "Page not found" };
 
-const StyledNotFound = styled("div")({
-  height: "calc(100vh - 171px)",
-  display: "flex",
-  flexDirection: "column",
-  justifyContent: "center",
-  alignItems: "center",
-  gap: 20,
-  overflow: "hidden",
-  textAlign: "center",
-  "& .not-found-text": {
-    fontSize: "15px",
-  },
-  "& .not-found-code": {
-    fontSize: "8rem",
-  },
-});
-
-const NotFoundPage = () => {
-  const router = useRouter();
+export default function NotFound() {
   return (
-    <StyledNotFound>
-      <div className={pressStartP2Font.className}>
-        <div className="not-found-code">404</div>
-        <div className="not-found-text">Whoops, nothing to see here.</div>
-      </div>
-      <CustomButton
-        sx={{ padding: "5px 30px", fontSize: "25px" }}
-        onClick={() => router.push("/")}
-      >
-        Go Home
-      </CustomButton>
-    </StyledNotFound>
+    <main className={styles.page}>
+      <h1>Page not found</h1>
+      <p>This address doesn’t match anything on the site.</p>
+      <Link href="/">Go to the home page</Link>
+    </main>
   );
-};
-
-export default NotFoundPage;
+}

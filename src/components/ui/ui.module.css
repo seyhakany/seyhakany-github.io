@@ -1,0 +1,46 @@
+.masked {
+  display: inline;
+}
+
+/* Padding keeps descenders inside the mask; the margin cancels it out. */
+.mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  padding: 0.08em 0.04em 0.2em;
+  margin: -0.08em -0.04em -0.2em;
+}
+
+.word {
+  display: inline-block;
+}
+
+.action,
+.primaryAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.15rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 180ms, color 180ms;
+}
+
+.action {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.action:hover {
+  background: var(--surface-strong);
+}
+
+.primaryAction {
+  background: var(--purple);
+  color: #ffffff;
+}
+
+.primaryAction:hover {
+  background: #5f27e6;
+}
