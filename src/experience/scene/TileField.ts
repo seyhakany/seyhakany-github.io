@@ -53,7 +53,7 @@ export class TileField {
   }));
 
   constructor({ clearcoat, segments, shadows }: Options) {
-    const geometry = new RoundedBoxGeometry(1, 1, 1, segments, 0.09);
+    const geometry = new RoundedBoxGeometry(1, 1, 1, segments, 0.13);
     this.glow = new InstancedBufferAttribute(new Float32Array(TILE_COUNT), 1).setUsage(DynamicDrawUsage);
     geometry.setAttribute("glow", this.glow);
     this.mesh = new InstancedMesh(geometry, createTileMaterial({ clearcoat }), TILE_COUNT);

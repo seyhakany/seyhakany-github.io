@@ -7,7 +7,7 @@ const FOOTPRINT = { columns: 5, rows: 4 };
 const LAYERS_PER_STEP = 3;
 const CELL = 0.44;
 const LAYER = 0.38;
-const bodies = ["#8d99b5", "#a5afc6", "#bdc5d6", "#dfe4ee"].map((hex) => new Color(hex));
+const bodies = ["#1b2360", "#222c74", "#2a3589", "#33409e"].map((hex) => new Color(hex));
 const tops = ["#c6ccda", "#22d3ee", "#2f6bff", "#7038f5"].map((hex) => new Color(hex));
 
 type Cell = { x: number; y: number; z: number; color: Color; top: boolean };

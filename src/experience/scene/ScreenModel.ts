@@ -12,8 +12,8 @@ const DOTS = ["#7038f5", "#2f6bff", "#22d3ee"];
 /** The three window buttons as one mesh with a colour per dot. */
 function createDotsGeometry() {
   const dots = DOTS.map((hex, index) => {
-    const dot = new SphereGeometry(0.075, 16, 12);
-    dot.scale(1, 1, 0.5).translate(-2.55 + index * 0.24, 1.72, 0.16);
+    const dot = new SphereGeometry(0.06, 16, 12);
+    dot.scale(1, 1, 0.4).translate(-2.5 + index * 0.22, 1.7, 0.105);
     const { r, g, b } = new Color(hex);
     const values = Array.from({ length: dot.attributes.position.count }, () => [r, g, b]).flat();
     dot.setAttribute("color", new Float32BufferAttribute(values, 3));
@@ -26,10 +26,10 @@ function createDotsGeometry() {
 
 /** Geometry and materials shared by every screen. */
 export class ScreenParts {
-  readonly body = new RoundedBoxGeometry(5.6, 4, 0.3, 4, 0.14);
+  readonly body = new RoundedBoxGeometry(5.46, 3.84, 0.2, 4, 0.1);
   readonly face = new PlaneGeometry(5.3, 3.3125);
   readonly dots = createDotsGeometry();
-  readonly bodyMaterial = new MeshStandardMaterial({ color: "#c6ccda", metalness: 0.35, roughness: 0.45 });
+  readonly bodyMaterial = new MeshStandardMaterial({ color: "#1a2154", metalness: 0.9, roughness: 0.22, envMapIntensity: 1.6 });
   readonly dotsMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.25 });
 
   dispose() {
@@ -57,7 +57,7 @@ export class ScreenModel {
     body.castShadow = true;
     body.receiveShadow = true;
     const face = new Mesh(parts.face, this.material);
-    face.position.set(0, -0.2, 0.156);
+    face.position.set(0, -0.17, 0.106);
     this.group.add(body, new Mesh(parts.dots, parts.dotsMaterial), face);
     this.group.visible = false;
   }

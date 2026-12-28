@@ -9,49 +9,68 @@ function watchProblems(page: Page) {
   return problems;
 }
 
-/** Records which animations the browser plays on arrival at each page. */
-async function watchTurns(page: Page) {
-  const turns: string[][] = [];
-  await page.exposeFunction("recordTurn", (names: string[]) => turns.push(names));
+/** Records each step of the 3D switch, on both pages: the canvas, then the state of the arriving page. */
+async function watchSwitch(page: Page) {
+  const steps: string[] = [];
+  await page.exposeFunction("recordStep", (step: string) => steps.push(step));
   await page.addInitScript(() => {
-    const { recordTurn } = window as unknown as { recordTurn: (names: string[]) => void };
-    window.addEventListener("pagereveal", async (event) => {
-      const { viewTransition } = event as Event & { viewTransition: ViewTransition | null };
-      await viewTransition?.ready;
-      const names = document
-        .getAnimations()
-        .flatMap((animation) => (animation instanceof CSSAnimation ? animation.animationName : []))
-        .filter((name) => name.startsWith("turn-"));
-      recordTurn(names.sort());
-    });
+    const { recordStep } = window as unknown as { recordStep: (step: string) => void };
+    let last = "";
+    const record = (step: string) => {
+      if (step !== last) recordStep(step);
+      last = step;
+    };
+    new MutationObserver(() => {
+      const state = document.documentElement?.dataset.switch;
+      const canvas = document.querySelector(".version-switch-canvas");
+      if (state) record(state);
+      else if (canvas) record("closing");
+      else if (last) record("done");
+    }).observe(document, { subtree: true, childList: true, attributeFilter: ["data-switch"] });
   });
-  return turns;
+  return steps;
 }
 
-test("switches from the classic version to the new one and back with a page turn", async ({ page }) => {
+const switchOf = (page: Page) => page.getByRole("navigation", { name: "Portfolio version" });
+const wholeSwitch = ["closing", "arriving", "opening", "done"];
+
+test("switches from the classic version to the new one and back in 3D", async ({ page }) => {
+  test.slow();
   const problems = watchProblems(page);
-  const turns = await watchTurns(page);
+  const steps = await watchSwitch(page);
   await page.goto("./");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("CHHENG SEYHAKANY");
-  await page.getByRole("link", { name: "See the new version" }).click();
-  await expect(page).toHaveURL(/\/new\/$/);
+  await expect(switchOf(page).locator("[aria-current=page]")).toHaveText("Classic");
+  await page.getByRole("link", { name: "New version" }).click();
+  await expect(page).toHaveURL(/\/new\/$/, { timeout: 30_000 });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Seyhakany Chheng");
-  // The intro may be covering the button; any key ends it.
-  await page.waitForTimeout(1500);
-  await page.keyboard.press("Escape");
+  await expect.poll(() => steps, { timeout: 30_000 }).toEqual(wholeSwitch);
+  await expect(page.locator(".version-switch-canvas")).toHaveCount(0);
+  await expect(switchOf(page).locator("[aria-current=page]")).toHaveText("New");
   await page.getByRole("link", { name: "Classic version" }).click();
-  await expect(page.getByRole("link", { name: "See the new version" })).toBeVisible();
-  await expect.poll(() => turns).toEqual([[], ["turn-away", "turn-in"], ["turn-away", "turn-in"]]);
+  await expect(page.getByRole("link", { name: "New version" })).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => steps, { timeout: 30_000 }).toEqual([...wholeSwitch, ...wholeSwitch]);
   expect(problems).toEqual([]);
 });
 
-test("switches without the page turn for people who prefer reduced motion", async ({ page }) => {
+test("switches without the animation for people who prefer reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const turns = await watchTurns(page);
+  const steps = await watchSwitch(page);
   await page.goto("./");
-  await page.getByRole("link", { name: "See the new version" }).click();
+  await page.getByRole("link", { name: "New version" }).click();
   await expect(page).toHaveURL(/\/new\/$/);
-  await expect.poll(() => turns).toEqual([[], []]);
+  await expect(page.getByRole("link", { name: "Classic version" })).toBeVisible();
+  expect(steps).toEqual([]);
+});
+
+test("keeps the switch in the same place on both versions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  const classic = await switchOf(page).boundingBox();
+  await page.goto("./new/");
+  const modern = await switchOf(page).boundingBox();
+  expect(Math.abs(modern!.x - classic!.x)).toBeLessThan(1);
+  expect(Math.abs(modern!.y - classic!.y)).toBeLessThan(1);
 });
 
 test("the classic version works as before", async ({ page, request }) => {

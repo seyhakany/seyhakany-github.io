@@ -2,6 +2,7 @@
 import { useReducedMotion, useSpring } from "motion/react";
 import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
+import { SWITCH_END } from "@/components/switch/arrivalScript";
 import { useStage } from "@/components/StageProvider";
 import { useTheme } from "@/components/ThemeProvider";
 import { WindowIllustration } from "./WindowIllustration";
@@ -39,6 +40,11 @@ export function Experience() {
 
   useEffect(() => {
     const start = () => setStatus(supportsWebGL() ? "loading" : "unavailable");
+    // Two scenes at once would stutter, so this one waits for the version switch to finish.
+    if (document.documentElement.dataset.switch) {
+      window.addEventListener(SWITCH_END, start, { once: true });
+      return () => window.removeEventListener(SWITCH_END, start);
+    }
     if (typeof window.requestIdleCallback !== "function") {
       const timer = window.setTimeout(start, 200);
       return () => window.clearTimeout(timer);

@@ -7,7 +7,8 @@
   flex-direction: column;
   justify-content: flex-end;
   min-height: 100svh;
-  padding: 50svh var(--gutter) max(2rem, 5svh);
+  /* The bottom leaves room for the version switch. */
+  padding: 50svh var(--gutter) max(6rem, 12svh);
 }
 
 .panel {
@@ -133,6 +134,11 @@
   object-fit: contain;
 }
 
+.preview[data-screenshot] {
+  height: auto;
+  padding: 0;
+}
+
 .skillLogo {
   display: block;
   width: 6rem;
@@ -153,15 +159,102 @@
   padding-block: 5rem;
 }
 
+/* Separate sheets of glass, so each fact stands on its own. */
+.bento {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.bentoBody {
+  padding: 1.1rem 1.5rem 1.25rem;
+}
+
+.bentoBody .minorTitle {
+  margin-top: 0;
+}
+
+.bentoBody p {
+  margin-bottom: 0;
+}
+
+.fact {
+  margin: 0;
+  padding: 1.1rem 1.5rem 1.25rem;
+  color: var(--text-soft);
+  line-height: 1.35;
+}
+
+.fact strong {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 4.2vw, 3.9rem);
+  font-stretch: 128%;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tools li {
+  padding: 0.3rem 0.85rem;
+  border-radius: 1rem;
+  background: var(--surface);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.level p {
+  margin: 1.5rem 0 0.6rem;
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+
+.meter > span {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background: var(--surface-strong);
+}
+
+.meter > span > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  transform-origin: left;
+}
+
 .introduction {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 1.25rem;
-  margin-bottom: 1.25rem;
+  padding: 1.25rem 1.5rem;
+}
+
+.introduction p {
+  margin: 0.6rem 0 0;
 }
 
 .introduction .sectionTitle {
-  font-size: clamp(1.6rem, 3.1vw, 3.25rem);
+  font-size: clamp(1.6rem, 2.7vw, 2.9rem);
 }
 
 .portrait {
@@ -299,7 +392,7 @@
 
   .footer {
     position: absolute;
-    bottom: 1.5rem;
+    bottom: 1.75rem;
     left: var(--gutter);
   }
 }

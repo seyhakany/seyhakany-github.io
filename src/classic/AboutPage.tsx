@@ -22,7 +22,7 @@ const experiences = [
 const educations = [
   {
     school: "Bachelor of Computer Science, Royal University of Phnom Penh",
-    date: "2014 - 20218",
+    date: "2014 - 2018",
   },
 ];
 
@@ -32,20 +32,23 @@ const technicalSkills = [
     image: AngularLogo,
     level: "LOW",
     description: "maintenance existing web application",
+    tools: "NgRx, Bootstrap",
     color: colorVariables.error,
   },
   {
-    name: "Vue (2 , nuxt-js)",
+    name: "Vue (2)",
     image: VueLogo,
     level: "MEDIUM",
     description: "working with US project",
+    tools: "Nuxt, Vuex",
     color: colorVariables.warning,
   },
   {
-    name: "React (16+, next-js)",
+    name: "React (16+)",
     image: ReactLogo,
     level: "HIGH",
     description: "working with a lot of projects",
+    tools: "Next.js, Redux Toolkit, Material UI, TypeScript",
     color: colorVariables.success,
   },
 ];
@@ -82,7 +85,7 @@ const AboutPage = () => {
   return (
     <div id="about" style={{ fontWeight: 600 }}>
       <Title>About Me</Title>
-      <p>{`Meticulous Web Developer with over 6 years of front-end experience and passion for responsive website design.`}</p>
+      <p>{`Meticulous Web Developer with over 7 years of front-end experience and passion for responsive website design.`}</p>
       <div>
         <div>Education:</div>
         <div style={{ marginBottom: "10px" }}>
@@ -125,6 +128,7 @@ const AboutPage = () => {
                   </span>
                 </div>
                 <div>{t?.description}</div>
+                <div style={{ maxWidth: 200, margin: "5px auto 0", fontSize: 14 }}>{t?.tools}</div>
               </div>
             );
           })}

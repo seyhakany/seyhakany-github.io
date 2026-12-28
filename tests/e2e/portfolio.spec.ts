@@ -46,7 +46,7 @@ test("shows the complete page when WebGL is unavailable", async ({ page }) => {
   await expect.poll(() => sceneState(page)).toBe("unavailable");
   await expect(page.locator("canvas")).toHaveCount(0);
   await page.getByRole("heading", { name: "KhmerCare" }).scrollIntoViewIfNeeded();
-  await expect(page.getByRole("img", { name: "KhmerCare logo" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "KhmerCare home page" })).toBeVisible();
   expect(problems).toEqual([]);
 });
 

@@ -39,7 +39,8 @@ const StyledMacNavigation = styled("div")({
 const MacNavigation = () => {
   return (
     <StyledMacNavigation>
-      {navigation?.map((m) => {
+      {/* A window has three buttons, so the contact link is only in the side menu. */}
+      {navigation.slice(0, 3).map((m) => {
         return (
           <Tooltip key={m?.label} title={m?.label}>
             <a href={`#${m?.link}`} aria-label={m?.label}>

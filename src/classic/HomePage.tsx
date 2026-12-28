@@ -8,6 +8,7 @@ import { RoughNotation, RoughNotationGroup } from "react-rough-notation";
 import colorVariables, { isDark } from "./variables";
 
 import { Graduate } from "next/font/google";
+import { person } from "@/content/portfolio";
 import { resumeHref } from "@/content/site";
 import MacNavigation from "./MacNavigation";
 import CustomButton from "./CustomButton";
@@ -100,9 +101,14 @@ const HomePage = () => {
               height={200}
             />
           </div>
-          <a href={resumeHref} target="_blank" rel="noopener noreferrer">
-            <CustomButton sx={{ padding: "5px 10px" }}>Resume</CustomButton>
-          </a>
+          <div style={{ display: "flex", gap: 15 }}>
+            <a href={resumeHref} target="_blank" rel="noopener noreferrer">
+              <CustomButton sx={{ padding: "5px 10px" }}>Resume</CustomButton>
+            </a>
+            <a href={`mailto:${person.email}`}>
+              <CustomButton sx={{ padding: "5px 10px", whiteSpace: "nowrap" }}>Email me</CustomButton>
+            </a>
+          </div>
         </div>
         <div className="profile-container-text">
           <RoughNotationGroup show>

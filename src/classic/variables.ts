@@ -4,6 +4,7 @@ const colorVariables = {
   success: "#00CA4E",
   warning: "#ffbd44",
   error: "#FF605C",
+  sky: "#23a6d5",
   dark_charcoal: "#333",
   black: "#000",
   white: "#fff",
