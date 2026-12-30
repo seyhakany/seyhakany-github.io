@@ -16,6 +16,7 @@
     "test:e2e": "playwright test",
     "card": "node scripts/card/build.mjs",
     "resume": "node scripts/resume/build.mjs",
+    "switch-pictures": "node scripts/switch/build-pictures.mjs",
     "brand": "node scripts/brand/build-logos.mjs && node scripts/brand/build-glb.mjs"
   },
   "dependencies": {

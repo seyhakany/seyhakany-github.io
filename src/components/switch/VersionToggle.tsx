@@ -5,14 +5,13 @@ import glass from "@/components/ui/Glass.module.css";
 import { LensFilter, useLens } from "@/components/ui/Lens";
 import { useGlassDrag } from "@/components/ui/useGlassDrag";
 import { classicHref, newVersionHref } from "@/content/site";
+import type { VersionId } from "./pictures";
 import styles from "./VersionToggle.module.css";
 
 const versions = [
   { id: "classic", href: classicHref },
   { id: "new", href: newVersionHref },
 ] as const;
-
-type VersionId = (typeof versions)[number]["id"];
 
 /** Movements shorter than this, in pixels, do not count as scrolling. */
 const SLACK = 8;
