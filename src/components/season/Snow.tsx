@@ -1,11 +1,10 @@
 "use client";
-import { useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useContent } from "@/components/language/languageStore";
 import { currentVortex } from "@/components/theme/vortex";
 import styles from "./Snow.module.css";
 import { SnowField } from "./SnowField";
-import { createShakeDetector, seasonAt } from "./season";
+import { createShakeDetector } from "./season";
 
 /** iPhones let a page feel movement only after the visitor agrees, which they are asked in answer to a tap. */
 type AskingMotionEvent = { requestPermission?: () => Promise<"granted" | "denied"> };
@@ -14,17 +13,8 @@ const motionEvent = () => window.DeviceMotionEvent as unknown as AskingMotionEve
 /** How long the answer to the first press stays on the screen, in milliseconds. */
 const HINT_MS = 4000;
 
-const neverChanges = () => () => undefined;
-
-/** Winter only: snow falls over the page and settles on its glass until it is shaken off. */
-export function Snow() {
-  // Unknown while the page is built, because it depends on the visitor's date.
-  const winter = useSyncExternalStore(neverChanges, () => seasonAt(new Date()) === "winter", () => false);
-  const reducedMotion = useReducedMotion();
-  return winter && !reducedMotion ? <Snowfall /> : null;
-}
-
-function Snowfall() {
+/** Snow falls over the page and settles on its glass until it is shaken off. */
+export function Snowfall() {
   const { text } = useContent();
   const canvas = useRef<HTMLCanvasElement>(null);
   const shake = useRef<(only?: HTMLElement) => void>(() => undefined);

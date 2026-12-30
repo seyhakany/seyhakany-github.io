@@ -77,6 +77,23 @@ const StyledHomePage = styled("div")((props) => {
         fontSize: 30,
       },
     },
+    // Ends above the version switch, which would otherwise cover the job title.
+    "@media (max-width: 494px)": {
+      height: "calc(100svh - 170px)",
+      minHeight: 380,
+      "& .card-container .profile-container-image, & .card-container .profile-container-text": {
+        width: "100%",
+        height: "auto",
+        padding: 5,
+        margin: "auto 0",
+        gap: 12,
+      },
+      "& .profile-container-image .profile-image img": {
+        width: "min(170px, 18svh)",
+        height: "min(170px, 18svh)",
+      },
+      "& .card-container .profile-container-text": { fontSize: "clamp(20px, 3.4svh, 28px)", lineHeight: 1.45 },
+    },
   };
 });
 

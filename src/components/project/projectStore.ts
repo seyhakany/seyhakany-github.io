@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { projects } from "@/content/portfolio";
 
 /** How long the camera flies into a screen before its page appears, in milliseconds. */
@@ -74,10 +75,29 @@ export function closeProject() {
   hide();
 }
 
-/** Moves to another project's page without leaving the first one in the history. */
-export function changeProject(id: string) {
-  window.history.replaceState(null, "", addressOf(id));
-  show(id, false);
+export type Turn = "previous" | "next";
+let turns = 0;
+
+/**
+ * Moves to another project's page without leaving the first one in the history. The pages slide
+ * past each other, or change at once with reduced motion and in browsers without view transitions.
+ */
+export function changeProject(id: string, turn: Turn) {
+  const change = () => {
+    window.history.replaceState(null, "", addressOf(id));
+    show(id, false);
+  };
+  if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    change();
+    return;
+  }
+  const root = document.documentElement;
+  root.dataset.turn = turn;
+  turns += 1;
+  const mine = turns;
+  const { finished } = document.startViewTransition(() => flushSync(change));
+  // A quick second press replaces the first turn, which must not end the second one's styles.
+  void finished.finally(() => mine === turns && delete root.dataset.turn);
 }
 
 /** Follows the address: a shared link when the page loads, then the Back and Forward buttons. */

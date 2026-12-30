@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+/** The new version, which is the home page, with or without the sub-path of GitHub Pages. */
+const HOME = /^http:\/\/[^/]+\/(seyhakany-github\.io\/)?$/;
+
 /** Collects anything the page reports as broken. */
 function watchProblems(page: Page) {
   const problems: string[] = [];
@@ -38,11 +41,11 @@ test("switches from the classic version to the new one and back in 3D", async ({
   test.slow();
   const problems = watchProblems(page);
   const steps = await watchSwitch(page);
-  await page.goto("./");
+  await page.goto("./classic/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("CHHENG SEYHAKANY");
   await expect(switchOf(page).locator("[aria-current=page]")).toHaveText("Classic");
   await page.getByRole("link", { name: "New version" }).click();
-  await expect(page).toHaveURL(/\/new\/$/, { timeout: 30_000 });
+  await expect(page).toHaveURL(HOME, { timeout: 30_000 });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Seyhakany Chheng");
   await expect.poll(() => steps, { timeout: 30_000 }).toEqual(wholeSwitch);
   await expect(page.locator(".version-switch-canvas")).toHaveCount(0);
@@ -56,18 +59,18 @@ test("switches from the classic version to the new one and back in 3D", async ({
 test("switches without the animation for people who prefer reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const steps = await watchSwitch(page);
-  await page.goto("./");
+  await page.goto("./classic/");
   await page.getByRole("link", { name: "New version" }).click();
-  await expect(page).toHaveURL(/\/new\/$/);
+  await expect(page).toHaveURL(HOME);
   await expect(page.getByRole("link", { name: "Classic version" })).toBeVisible();
   expect(steps).toEqual([]);
 });
 
 test("keeps the switch in the same place on both versions", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./");
+  await page.goto("./classic/");
   const classic = await switchOf(page).boundingBox();
-  await page.goto("./new/");
+  await page.goto("./");
   const modern = await switchOf(page).boundingBox();
   expect(Math.abs(modern!.x - classic!.x)).toBeLessThan(1);
   expect(Math.abs(modern!.y - classic!.y)).toBeLessThan(1);
@@ -76,7 +79,7 @@ test("keeps the switch in the same place on both versions", async ({ page }) => 
 test("the switch shrinks on phones while scrolling down and returns on the way up", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const phone = page.viewportSize()!.width < 900;
-  for (const path of ["./", "./new/"]) {
+  for (const path of ["./", "./classic/"]) {
     await page.goto(path);
     const width = async () => Math.round((await switchOf(page).boundingBox())!.width);
     const full = await width();
@@ -92,7 +95,7 @@ test("the switch shrinks on phones while scrolling down and returns on the way u
 
 test("the switch can be dragged to the other version, and dragging back changes nothing", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./");
+  await page.goto("./classic/");
   const from = (await switchOf(page).getByText("Classic").boundingBox())!;
   const to = (await switchOf(page).getByText("New").boundingBox())!;
   const middle = (box: typeof from) => [box.x + box.width / 2, box.y + box.height / 2] as const;
@@ -105,15 +108,15 @@ test("the switch can be dragged to the other version, and dragging back changes 
   await page.mouse.up();
   await expect(switchOf(page)).toHaveAttribute("data-chosen", "classic");
   await expect(switchOf(page)).not.toHaveAttribute("data-lifted");
-  await expect(page).not.toHaveURL(/\/new\/$/);
+  await expect(page).toHaveURL(/\/classic\/$/);
   await page.mouse.down();
   await page.mouse.move(...middle(to), { steps: 5 });
   await page.mouse.up();
-  await expect(page).toHaveURL(/\/new\/$/);
+  await expect(page).toHaveURL(HOME);
 });
 
 test("the classic version works as before", async ({ page, request }) => {
-  await page.goto("./");
+  await page.goto("./classic/");
   await expect(page.locator("#project h2")).toHaveCount(7);
   await page.getByRole("button", { name: "Switch to light theme" }).click();
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");

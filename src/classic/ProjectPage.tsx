@@ -69,34 +69,8 @@ const StyledProject = styled("div")((props) => {
   const dark = isDark(props);
   return {
     "@keyframes bounce": {
-      "0%": {
-        transform: "translateY(0px) scale(1) rotate(0)",
-        transformOrigin: "center",
-      },
-      "25%": {
-        transform: "translateY(3px) scale(1.1) rotate(5deg)",
-        transformOrigin: "center",
-      },
-      "35%": {
-        transform: "translateY(5px) scale(1.3) rotate(-10deg)",
-        transformOrigin: "center",
-      },
-      "50%": {
-        transform: "translateY(3px) scale(1.2) rotate(10deg)",
-        transformOrigin: "center",
-      },
-      "70%": {
-        transform: "translateY(7px) scale(1.4) rotate(-5deg)",
-        transformOrigin: "center",
-      },
-      "85%": {
-        transform: "translateY(5px) scale(1.2) rotate(5deg)",
-        transformOrigin: "center",
-      },
-      "100%": {
-        transform: "translateY(0px) scale(1) rotate(0)",
-        transformOrigin: "center",
-      },
+      "40%": { transform: "translateY(-7px) rotate(-1.5deg)" },
+      "75%": { transform: "translateY(2px)" },
     },
     display: "flex",
     border: `1px solid ${
@@ -119,7 +93,7 @@ const StyledProject = styled("div")((props) => {
     "&:hover": {
       "& .project-name": {
         position: "relative",
-        animation: "bounce 5s infinite",
+        animation: "bounce 450ms ease-out",
       },
       "& .img-container": {
         transform: "scale(1.2) translate(0, 0) rotate(-20deg)",
@@ -191,7 +165,7 @@ const ProjectPage = () => {
           <RoughNotationGroup show>
             {projects?.map((project, index) => {
               return (
-                <div style={{ margin: "60px 0" }} key={`${index}_project`}>
+                <div className="project-entry" style={{ margin: "60px 0" }} key={`${index}_project`}>
                   <CustomButton sx={{ padding: "unset !important" }}>
                     <StyledProject
                       key={`${index}_project`}
@@ -223,7 +197,8 @@ const ProjectPage = () => {
                         style={{
                           justifyContent: checkIndex(index) ? "start" : "end",
                           padding:
-                            width < 580 ? "0 20px 0 20px" : "0 75px 0 75px",
+                            // The bottom keeps the last line clear of the year.
+                            width < 580 ? "0 20px 35px" : "0 75px 35px",
                         }}
                       >
                         <div className="project-name">

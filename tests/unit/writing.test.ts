@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Reading } from "@/experience/animation/Reading";
 import { advanceWriting, createWriting, packWord, settleWriting } from "@/experience/formations/writing";
+import { shapeTick } from "@/components/writing/shapeTick";
 import { TILE_COUNT } from "@/experience/formations/types";
 
 describe("words made of tiles", () => {
@@ -13,6 +14,15 @@ describe("words made of tiles", () => {
       expect(Math.abs(x)).toBeLessThan(4.8);
       expect(Math.abs(y)).toBeLessThan(1.8);
     }
+  });
+
+  it("draws a tick whose long arm rises to the right", () => {
+    const { places } = shapeTick()!;
+    expect(places.length).toBeGreaterThan(200);
+    const lowest = places.reduce((low, place) => (place.y < low.y ? place : low));
+    const highest = places.reduce((high, place) => (place.y > high.y ? place : high));
+    expect(lowest.x).toBeLessThan(0);
+    expect(highest.x).toBeGreaterThan(1);
   });
 
   it("writes nothing for an empty drawing", () => {

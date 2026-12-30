@@ -16,7 +16,8 @@ const StyledNavigation = styled("nav")((props) => {
     top: "50%",
     display: "flex",
     flexDirection: "column",
-    transform: "translateX(60px)",
+    // Only the icons show until one is pointed at.
+    transform: "translateX(calc(100% - 44px))",
     transition: "0.2s all ease-in-out",
     zIndex: 10,
     "& .navigation-item": {

@@ -105,10 +105,10 @@ const projectsInKhmer: Record<string, Pick<Project, "summary" | "details">> = {
   },
 };
 
-const skillsInKhmer: Record<Skill["id"], Pick<Skill, "versions" | "description">> = {
-  react: { versions: "React 16 ឡើងទៅ", description: "បានប្រើក្នុងគម្រោងជាច្រើន។" },
-  vue: { versions: "Vue 2", description: "បានប្រើក្នុងគម្រោងមួយសម្រាប់អតិថិជនអាមេរិក។" },
-  angular: { versions: "Angular 6", description: "បានប្រើដើម្បីថែទាំកម្មវិធីវេបដែលមានស្រាប់។" },
+const skillsInKhmer: Record<Skill["id"], Pick<Skill, "focus" | "description">> = {
+  react: { focus: "Framework ចម្បង", description: "ជម្រើសដំបូងរបស់ខ្ញុំ ដែលបានប្រើក្នុងគម្រោងជាច្រើន។" },
+  vue: { focus: "ការងារអតិថិជន", description: "បានប្រើក្នុងគម្រោងមួយសម្រាប់អតិថិជនអាមេរិក។" },
+  angular: { focus: "ការថែទាំ", description: "បានប្រើដើម្បីថែទាំកម្មវិធីវេបដែលមានស្រាប់។" },
 };
 
 /** In the order of `experience`. */

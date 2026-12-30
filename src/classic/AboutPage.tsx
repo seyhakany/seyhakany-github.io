@@ -33,22 +33,22 @@ const educations = [
 
 const technicalSkills = [
   {
-    name: "Angular (6)",
-    image: AngularLogo,
-    description: "maintenance existing web application",
-    tools: "NgRx, Bootstrap",
+    name: "React",
+    image: ReactLogo,
+    description: "main framework, used across many projects",
+    tools: "Next.js, Redux Toolkit, Material UI, TypeScript",
   },
   {
-    name: "Vue (2)",
+    name: "Vue",
     image: VueLogo,
-    description: "working with US project",
+    description: "used on a project for a US client",
     tools: "Nuxt, Vuex",
   },
   {
-    name: "React (16+)",
-    image: ReactLogo,
-    description: "working with a lot of projects",
-    tools: "Next.js, Redux Toolkit, Material UI, TypeScript",
+    name: "Angular",
+    image: AngularLogo,
+    description: "used to maintain an existing web application",
+    tools: "NgRx, Bootstrap",
   },
 ];
 

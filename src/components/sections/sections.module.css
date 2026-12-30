@@ -17,6 +17,11 @@
   touch-action: pan-y pinch-zoom;
 }
 
+/* Short phones give the scene less room, so the buttons always end above the version switch. */
+.hero {
+  padding-block: min(50svh, max(8rem, 100svh - 25.5rem)) 5.75rem;
+}
+
 .panel {
   min-height: 130svh;
   padding-block: 58svh 30svh;

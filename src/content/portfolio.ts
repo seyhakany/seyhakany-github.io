@@ -169,7 +169,8 @@ export const education = {
 export type Skill = {
   id: "react" | "vue" | "angular";
   name: string;
-  versions: string;
+  /** What it mostly stands for in this work. */
+  focus: string;
   /** Libraries and frameworks used with it. */
   tools: string[];
   /** What it was used for. */
@@ -181,15 +182,15 @@ export const skills: Skill[] = [
   {
     id: "react",
     name: "React",
-    versions: "React 16 and later",
+    focus: "Main framework",
     tools: ["Next.js", "Redux Toolkit", "Material UI", "TypeScript"],
-    description: "Used on a lot of projects.",
+    description: "My first choice, used across many projects.",
     image: reactLogo,
   },
   {
     id: "vue",
     name: "Vue",
-    versions: "Vue 2",
+    focus: "Client work",
     tools: ["Nuxt", "Vuex"],
     description: "Used on a project for a US client.",
     image: vueLogo,
@@ -197,7 +198,7 @@ export const skills: Skill[] = [
   {
     id: "angular",
     name: "Angular",
-    versions: "Angular 6",
+    focus: "Maintenance",
     tools: ["NgRx", "Bootstrap"],
     description: "Used to maintain an existing web application.",
     image: angularLogo,

@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
 import { useRef } from "react";
 import { useContent } from "@/components/language/languageStore";
+import { CountUp } from "@/components/ui/CountUp";
 import { Glass } from "@/components/ui/Glass";
 import { MaskedText, Reveal } from "@/components/ui/Reveal";
 import { ABOUT, FIRST_SKILL } from "@/experience/stages";
@@ -32,10 +33,10 @@ export function About() {
             </div>
           </Glass>
           <Glass snow>
-            <Fact value="7+" label={text.yearsLabel} />
+            <Fact value={7} more label={text.yearsLabel} />
           </Glass>
           <Glass snow>
-            <Fact value={String(projects.length)} label={text.projectsLabel} />
+            <Fact value={projects.length} label={text.projectsLabel} />
           </Glass>
           <Glass className={styles.half} snow>
             <div className={styles.bentoBody}>
@@ -71,7 +72,7 @@ export function About() {
                 </h3>
                 <Reveal>
                   <p className={styles.year}>
-                    {skill.versions}
+                    {skill.focus}
                     {index === 0 && <span className={styles.hint}>{text.spinHint}</span>}
                   </p>
                   <p className={styles.use}>{skill.description}</p>
@@ -90,10 +91,14 @@ export function About() {
   );
 }
 
-function Fact({ value, label }: { value: string; label: string }) {
+function Fact({ value, more, label }: { value: number; more?: boolean; label: string }) {
   return (
     <p className={styles.fact}>
-      <strong>{value}</strong> {label}
+      <strong>
+        <CountUp to={value} />
+        {more && "+"}
+      </strong>{" "}
+      {label}
     </p>
   );
 }
