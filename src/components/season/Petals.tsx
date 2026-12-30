@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { currentVortex } from "@/components/theme/vortex";
 import { PetalField } from "./PetalField";
 import styles from "./Snow.module.css";
 
@@ -22,7 +21,7 @@ export function Petals() {
       last = now;
       // Hidden behind a project's page, or on a device that already struggles with the scene.
       if (root.hasAttribute("data-still") || document.querySelector("dialog[open]")) return;
-      field.update(delta, root.dataset.theme === "light", currentVortex());
+      field.update(delta, root.dataset.theme === "light");
     });
     return () => {
       cancelAnimationFrame(frame);

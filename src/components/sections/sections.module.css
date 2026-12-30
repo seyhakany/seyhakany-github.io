@@ -93,11 +93,6 @@
   inset: -3.5rem -100vw -8rem calc(var(--gutter) * -1);
   z-index: -1;
   background: linear-gradient(transparent, var(--veil) 4rem, var(--veil) 78%, transparent);
-  transition: opacity 500ms;
-}
-
-:global([data-vortex]) :is(.text, .heroText)::before {
-  opacity: 0;
 }
 
 .name,

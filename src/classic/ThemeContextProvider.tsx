@@ -12,7 +12,7 @@ export const ThemeContext = createContext<{ theme: PaletteMode; setTheme: () => 
 const ThemeContextProvider = ({ children }: { children: ReactNode }) => {
   const mode = useThemeName();
   const theme = useMemo(() => createTheme({ palette: { mode } }), [mode]);
-  const value = useMemo(() => ({ theme: mode, setTheme: toggleTheme }), [mode]);
+  const value = useMemo(() => ({ theme: mode, setTheme: () => toggleTheme() }), [mode]);
 
   return (
     <ThemeContext value={value}>

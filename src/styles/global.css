@@ -100,9 +100,27 @@ body > * {
   opacity: 0;
 }
 
-/* The page is on its way through the vortex. */
-[data-vortex] main {
+/* The cubes that carry the new theme across the page, above the pictures of both themes. */
+[data-splash-canvas] {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
+  view-transition-name: theme-splash;
+}
+
+::view-transition-group(theme-splash),
+::view-transition-new(theme-splash) {
+  animation: none;
+}
+
+/* Colours change behind the cubes, not slowly after them. */
+[data-splash] *,
+[data-splash] *::before,
+[data-splash] *::after {
+  transition: none !important;
 }
 
 /* Turning from one project's page to the next: both slide the same way, and the close button stays. */
