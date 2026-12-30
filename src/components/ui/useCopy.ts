@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 export type CopyState = "idle" | "copied" | "failed";
 
-/** Copies text and reports the outcome for a moment. */
+/** Copies text and reports the outcome for a moment. `copy` answers whether it worked. */
 export function useCopy(text: string) {
   const [state, setState] = useState<CopyState>("idle");
   const timer = useRef(0);
@@ -18,6 +18,7 @@ export function useCopy(text: string) {
     setState(next);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setState("idle"), 2500);
+    return next === "copied";
   };
   return { state, copy };
 }

@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 const intro = (page: Page) => page.evaluate(() => document.documentElement.dataset.intro);
 
 test("the intro ends on its own, frees its canvas and plays once per session", async ({ page }) => {
-  await page.goto("./new/");
+  await page.goto("./");
   await expect.poll(() => intro(page), { timeout: 20_000 }).toBe("done");
   await expect(page.locator("[data-brand-intro]")).toBeHidden();
   await expect(page.locator("[data-brand-intro] canvas")).toHaveCount(0);
@@ -14,7 +14,7 @@ test("the intro ends on its own, frees its canvas and plays once per session", a
 });
 
 test("any key ends the intro", async ({ page }) => {
-  await page.goto("./new/");
+  await page.goto("./");
   await expect(page.getByRole("button", { name: "Skip intro" })).toBeAttached();
   await page.keyboard.press("Escape");
   await expect.poll(() => intro(page), { timeout: 3_000 }).toBe("done");
@@ -22,7 +22,7 @@ test("any key ends the intro", async ({ page }) => {
 
 test("the intro does not play with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./new/");
+  await page.goto("./");
   expect(await intro(page)).toBeUndefined();
   await expect(page.locator("[data-brand-intro]")).toBeHidden();
 });
@@ -66,7 +66,7 @@ test("the guidelines page shows the flat mark without WebGL", async ({ page }) =
 });
 
 test("every page has the favicon, Apple icon and manifest, and they load", async ({ page }) => {
-  for (const path of ["./", "./new/", "./identity/", "./card/", "./404.html"]) {
+  for (const path of ["./", "./classic/", "./identity/", "./card/", "./404.html"]) {
     await page.goto(path);
     for (const selector of [
       'link[rel="icon"][href*="favicon.ico"]',

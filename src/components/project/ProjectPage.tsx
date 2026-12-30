@@ -32,14 +32,15 @@ export function ProjectPage() {
   }, [id, phase]);
 
   const neighbours = project && [
-    { label: text.previous, project: projects[(index + projects.length - 1) % projects.length] },
-    { label: text.next, project: projects[(index + 1) % projects.length] },
+    { turn: "previous" as const, label: text.previous, project: projects[(index + projects.length - 1) % projects.length] },
+    { turn: "next" as const, label: text.next, project: projects[(index + 1) % projects.length] },
   ];
 
   return (
     <dialog
       ref={dialog}
       className={styles.page}
+      data-project-page
       data-leaving={phase === "closing" || undefined}
       aria-labelledby="project-page-title"
       onCancel={(event) => {
@@ -49,7 +50,7 @@ export function ProjectPage() {
     >
       {project && neighbours && (
         <>
-          <button type="button" className={styles.close} onClick={closeProject} aria-label={text.close}>
+          <button type="button" className={styles.close} data-project-close onClick={closeProject} aria-label={text.close}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
               <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
@@ -91,8 +92,8 @@ export function ProjectPage() {
               </div>
             )}
             <nav className={styles.neighbours} aria-label={text.otherProjects}>
-              {neighbours.map(({ label, project: neighbour }) => (
-                <button key={label} type="button" onClick={() => changeProject(neighbour.id)}>
+              {neighbours.map(({ turn, label, project: neighbour }) => (
+                <button key={label} type="button" onClick={() => changeProject(neighbour.id, turn)}>
                   <span>{label}</span>
                   {neighbour.name}
                 </button>

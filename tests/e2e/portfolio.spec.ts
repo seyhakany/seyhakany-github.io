@@ -1,6 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+/** The new version, which is the home page, with or without the sub-path of GitHub Pages. */
+const HOME = /^http:\/\/[^/]+\/(seyhakany-github\.io\/)?$/;
+
 const sceneState = (page: Page) => page.evaluate(() => document.documentElement.dataset.scene);
 
 /** Collects anything the page reports as broken. */
@@ -27,7 +30,7 @@ async function scrollThrough(page: Page) {
 
 test("loads and survives a full scroll in both directions without errors", async ({ page }) => {
   const problems = watchProblems(page);
-  await page.goto("./new/");
+  await page.goto("./");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Seyhakany Chheng");
   await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
   await scrollThrough(page);
@@ -42,7 +45,7 @@ test("shows the complete page when WebGL is unavailable", async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
-  await page.goto("./new/");
+  await page.goto("./");
   await expect.poll(() => sceneState(page)).toBe("unavailable");
   await expect(page.locator("[data-scene-layer] canvas")).toHaveCount(0);
   await page.getByRole("heading", { name: "KhmerCare" }).scrollIntoViewIfNeeded();
@@ -51,7 +54,7 @@ test("shows the complete page when WebGL is unavailable", async ({ page }) => {
 });
 
 test("falls back when the graphics context is lost", async ({ page }) => {
-  await page.goto("./new/");
+  await page.goto("./");
   await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
   await page.evaluate(() => {
     const canvas = document.querySelector("canvas");
@@ -70,7 +73,7 @@ test("draws only when needed for people who prefer reduced motion", async ({ pag
     };
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./new/");
+  await page.goto("./");
   await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
   const draws = () => page.evaluate(() => (window as unknown as { draws: number }).draws);
   await page.waitForTimeout(1500);
@@ -83,7 +86,7 @@ test("draws only when needed for people who prefer reduced motion", async ({ pag
 });
 
 test("navigation, theme and details work from the keyboard", async ({ page }) => {
-  await page.goto("./new/");
+  await page.goto("./");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.getByRole("button", { name: "Switch to light theme" }).press("Enter");
@@ -96,7 +99,7 @@ test("navigation, theme and details work from the keyboard", async ({ page }) =>
 
 test("the project menu jumps to a project and marks it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./new/");
+  await page.goto("./");
   const menu = page.getByRole("navigation", { name: "Projects" });
   await expect(menu.getByRole("link")).toHaveCount(7);
   await menu.getByRole("link", { name: "KhmerCare" }).press("Enter");
@@ -111,7 +114,7 @@ test("the project menu jumps to a project and marks it", async ({ page }) => {
 test("the email address can be copied in both versions", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of ["./new/", "./"]) {
+  for (const path of ["./", "./classic/"]) {
     await page.goto(path);
     await page.evaluate(() => navigator.clipboard.writeText(""));
     await page.getByRole("button", { name: "Copy email" }).click();
@@ -122,7 +125,7 @@ test("the email address can be copied in both versions", async ({ page, context 
 
 test("the chosen theme carries over to the other version", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./new/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Switch to light theme" }).click();
   await page.getByRole("link", { name: "Classic version" }).click();
   await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeVisible();
@@ -135,7 +138,7 @@ test("the chosen theme carries over to the other version", async ({ page }) => {
 
 test("a project opens as its own page with an address, and closes again", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./new/");
+  await page.goto("./");
   const link = page.getByRole("link", { name: "Open project KhmerCare" });
   await link.click();
   const dialog = page.getByRole("dialog", { name: "KhmerCare" });
@@ -146,7 +149,7 @@ test("a project opens as its own page with an address, and closes again", async 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(link).toBeFocused();
-  await expect(page).toHaveURL(/\/new\/$/);
+  await expect(page).toHaveURL(HOME);
   // The browser's own buttons work as well.
   await page.goForward();
   await expect(dialog).toBeVisible();
@@ -156,7 +159,7 @@ test("a project opens as its own page with an address, and closes again", async 
 
 test("a shared project link opens that project, and leads to the next one", async ({ page }) => {
   const problems = watchProblems(page);
-  await page.goto("./new/?project=bquest");
+  await page.goto("./?project=bquest");
   await expect(page.getByRole("dialog", { name: "BQuest" })).toBeVisible();
   await page.getByRole("button", { name: "Next project KhmerCare" }).click();
   const next = page.getByRole("dialog", { name: "KhmerCare" });
@@ -165,12 +168,12 @@ test("a shared project link opens that project, and leads to the next one", asyn
   // The scene draws for the first time here, which takes a while in software.
   await expect(next).toBeHidden({ timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "KhmerCare" })).toBeInViewport();
-  await expect(page).toHaveURL(/\/new\/$/);
+  await expect(page).toHaveURL(HOME);
   expect(problems).toEqual([]);
 });
 
 test("the page can be read in Khmer, also on the next visit", async ({ page }) => {
-  await page.goto("./new/");
+  await page.goto("./");
   await page.getByRole("button", { name: "ប្តូរទៅភាសាខ្មែរ" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "km");
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "ទំនាក់ទំនង" })).toBeVisible();
@@ -215,7 +218,7 @@ for (const way of ["button", "iPhone"]) {
     }
     const problems = watchProblems(page);
     await page.clock.setSystemTime(new Date(2027, 0, 10));
-    await page.goto("./new/");
+    await page.goto("./");
     const button = page.getByRole("button", { name: "Shake off the snow" });
     await expect(button).toBeVisible();
     if (way === "iPhone") {
@@ -242,7 +245,7 @@ for (const way of ["button", "iPhone"]) {
 
 test("the page comes back whole after the vortex and after a change of language", async ({ page }) => {
   const problems = watchProblems(page);
-  await page.goto("./new/");
+  await page.goto("./");
   await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
   const title = page.getByRole("heading", { level: 1 });
   const place = await title.boundingBox();
@@ -260,7 +263,7 @@ test("the page comes back whole after the vortex and after a change of language"
 test("there is no snow in summer or with reduced motion", async ({ page }) => {
   const button = page.getByRole("button", { name: "Shake off the snow" });
   await page.clock.setSystemTime(new Date(2027, 5, 10));
-  await page.goto("./new/");
+  await page.goto("./");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.waitForTimeout(500);
   await expect(button).toHaveCount(0);
@@ -273,7 +276,7 @@ test("there is no snow in summer or with reduced motion", async ({ page }) => {
 
 test("a 3D project screen turns when dragged and opens when tapped", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./new/");
+  await page.goto("./");
   await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
   await page.evaluate(() => document.getElementById("projects")?.scrollIntoView());
   await page.waitForTimeout(1500);
@@ -294,7 +297,7 @@ test("a 3D project screen turns when dragged and opens when tapped", async ({ pa
 /** Opens the page without movement, with one part of the scene in view. */
 async function openAt(page: Page, stage: number) {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./new/");
+  await page.goto("./");
   await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
   await page.evaluate((index) => {
     document.querySelector(`[data-stage="${index}"]`)?.scrollIntoView({ block: "center", behavior: "instant" });
@@ -346,7 +349,7 @@ test("a framework logo can be turned by hand", async ({ page }) => {
 
 test("the menu highlight can be dragged to another section", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./new/");
+  await page.goto("./");
   const menu = page.getByRole("navigation", { name: "Main" });
   await menu.getByRole("link", { name: "Projects" }).click();
   await expect(menu.getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "true");
@@ -360,7 +363,7 @@ test("the menu highlight can be dragged to another section", async ({ page }) =>
 });
 
 test("links open safely and lead somewhere", async ({ page, request }) => {
-  await page.goto("./new/");
+  await page.goto("./");
   const external = page.locator('a[target="_blank"]');
   expect(await external.count()).toBeGreaterThan(5);
   for (const link of await external.all()) {
@@ -374,7 +377,7 @@ test("links open safely and lead somewhere", async ({ page, request }) => {
 test("fits the screen without sideways scrolling", async ({ page }) => {
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("./new/");
+    await page.goto("./");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
@@ -382,7 +385,7 @@ test("fits the screen without sideways scrolling", async ({ page }) => {
 for (const theme of ["dark", "light"]) {
   test(`has no detectable accessibility problems in the ${theme} theme`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("./new/");
+    await page.goto("./");
     if (theme === "light") await page.getByRole("button", { name: "Switch to light theme" }).click();
     await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
     await page.addStyleTag({ content: "[data-reveal]{opacity:1!important;transform:none!important}" });
@@ -391,3 +394,58 @@ for (const theme of ["dark", "light"]) {
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`)).toEqual([]);
   });
 }
+
+test("old addresses of the new version lead to the home page and keep their project", async ({ page }) => {
+  await page.goto("./new/?project=bquest");
+  await expect(page.getByRole("dialog", { name: "BQuest" })).toBeVisible();
+  await expect(page).not.toHaveURL(/\/new\//);
+});
+
+test("petals fall around Khmer New Year, without the snow button", async ({ page }) => {
+  await page.clock.setSystemTime(new Date(2027, 3, 14));
+  await page.goto("./");
+  await expect(page.locator("canvas[data-petals]")).toBeAttached();
+  await expect(page.getByRole("button", { name: "Shake off the snow" })).toHaveCount(0);
+});
+
+test("the numbers in About end at their real values", async ({ page }) => {
+  await page.goto("./");
+  const facts = page.locator("[aria-labelledby=about-title] strong");
+  await expect(facts.first()).toHaveText("0+");
+  await page.evaluate(() => document.querySelector("[aria-labelledby=about-title] strong")?.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(facts).toHaveText(["7+", "7"], { timeout: 15_000 });
+});
+
+test("the buttons of the first screen stay clear of the version switch", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [width, height] of [[375, 553], [390, 664], [412, 839]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("./");
+    const button = (await page.getByRole("link", { name: /View résumé/ }).boundingBox())!;
+    const bar = (await page.getByRole("navigation", { name: "Portfolio version" }).boundingBox())!;
+    expect(button.y + button.height, `${width} by ${height}`).toBeLessThan(bar.y);
+    await page.goto("./classic/");
+    const job = (await page.getByText("SENIOR FRONTEND DEVELOPER", { exact: true }).boundingBox())!;
+    expect(job.y + job.height, `classic, ${width} by ${height}`).toBeLessThan(bar.y);
+  }
+});
+
+test("the next project slides in from the side", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (update) => {
+      const transition = start(update);
+      void transition.ready.then(() => {
+        const names = document.getAnimations().map((animation) => (animation as CSSAnimation).animationName);
+        document.documentElement.dataset.slides = names.filter((name) => name?.startsWith("beside")).sort().join(" ");
+      });
+      return transition;
+    };
+  });
+  await page.goto("./?project=bquest");
+  await page.getByRole("button", { name: "Next project KhmerCare" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-slides", "beside-left beside-right");
+  await expect(page.getByRole("dialog", { name: "KhmerCare" })).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute("data-turn");
+});

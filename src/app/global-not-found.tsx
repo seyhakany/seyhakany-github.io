@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Anybody, Instrument_Sans } from "next/font/google";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { rootMetadata } from "@/content/metadata";
-import { classicHref } from "@/content/site";
+import { newVersionHref } from "@/content/site";
 import "@/styles/global.css";
 import styles from "./global-not-found.module.css";
 
@@ -19,7 +19,7 @@ export default function GlobalNotFound() {
           <BrandMark className={styles.mark} />
           <h1>Page not found</h1>
           <p>This address doesn’t match anything on the site.</p>
-          <a href={classicHref}>Go to the home page</a>
+          <a href={newVersionHref}>Go to the home page</a>
         </main>
       </body>
     </html>

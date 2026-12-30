@@ -67,7 +67,7 @@ export default function BrandPage() {
   return (
     <main lang="en" className={styles.page}>
       <section className={styles.opening}>
-        <Link href="/new/" className={styles.home} aria-label={`${person.name}, home page`}>
+        <Link href="/" className={styles.home} aria-label={`${person.name}, home page`}>
           <BrandMark tone="mono" />
           <BrandWordmark />
         </Link>

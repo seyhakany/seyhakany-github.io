@@ -1,37 +1,25 @@
-import { Providers } from "@/components/Providers";
-import { BrandIntro } from "@/components/brand/BrandIntro";
-import { TitleBar } from "@/components/layout/TitleBar";
-import { ProjectPage } from "@/components/project/ProjectPage";
-import { SkipLink } from "@/components/layout/SkipLink";
-import { Snow } from "@/components/season/Snow";
-import { About } from "@/components/sections/About";
-import { Contact } from "@/components/sections/Contact";
-import { Hero } from "@/components/sections/Hero";
-import { Projects } from "@/components/sections/Projects";
-import { VersionToggle } from "@/components/switch/VersionToggle";
-import { homeMetadata } from "@/content/metadata";
-import { Experience } from "@/experience/Experience";
-import { VersionSwitch } from "@/components/switch/VersionSwitch";
+import type { Metadata } from "next";
+import { newVersionHref, site } from "@/content/site";
 
-export const metadata = homeMetadata;
+export const metadata: Metadata = {
+  title: "Moved",
+  alternates: { canonical: `${site.url}/` },
+  robots: { index: false },
+};
 
-export default function NewVersion() {
+/** Keeps the rest of the address, so links to a project or a section still open it. */
+const forward = `location.replace(${JSON.stringify(newVersionHref)}+location.search+location.hash)`;
+
+/** The new version lived here before it became the home page, so shared links still lead here. */
+export default function Moved() {
   return (
-    <Providers>
-      <SkipLink />
-      <TitleBar />
-      <Experience />
-      <main id="main">
-        <Hero />
-        <Projects />
-        <About />
-        <Contact />
-      </main>
-      <ProjectPage />
-      <Snow />
-      <BrandIntro />
-      <VersionToggle current="new" />
-      <VersionSwitch />
-    </Providers>
+    <main style={{ padding: "2rem" }}>
+      <script dangerouslySetInnerHTML={{ __html: forward }} />
+      <noscript>
+        <meta httpEquiv="refresh" content={`0;url=${newVersionHref}`} />
+      </noscript>
+      <h1>This page has moved</h1>
+      <a href={newVersionHref}>Go to the home page</a>
+    </main>
   );
 }

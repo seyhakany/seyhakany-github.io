@@ -1,8 +1,8 @@
 # Seyhakany Chheng's portfolio
 
-The home page keeps the classic design. The new version lives at `/new/`, and a switch at
-the bottom of each opens the other behind a wall of 3D metal blades. To make the new version the
-home page, swap the two pages in `src/app`.
+The home page is the new version. The classic design lives at `/classic/`, and a switch at the
+bottom of each opens the other behind a wall of 3D metal blades. `/new/`, where the new version
+used to live, forwards to the home page.
 
 The new version is a static page with a scroll-driven 3D scene. 600 tiles form a browser window, then
 re-form for each section: a floor for the projects, five steps for the career, a logo for
@@ -37,7 +37,7 @@ installed Chromium instead.
 
 | Path | Contents |
 | --- | --- |
-| `src/classic` | The classic home page, built with MUI and Emotion |
+| `src/classic` | The classic version, built with MUI and Emotion |
 | `src/components/switch` | The Classic / New switch and its 3D animation |
 | `src/content` | All text, links and project data |
 | `src/components` | Page sections and controls, animated with Motion |

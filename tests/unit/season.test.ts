@@ -6,6 +6,11 @@ describe("season", () => {
     const winters = Array.from({ length: 12 }, (_, month) => seasonAt(new Date(2026, month, 28)) === "winter");
     expect(winters).toEqual([true, true, ...new Array(9).fill(false), true]);
   });
+
+  it("celebrates Khmer New Year in April only", () => {
+    const months = Array.from({ length: 12 }, (_, month) => month).filter((month) => seasonAt(new Date(2027, month, 14)) === "newYear");
+    expect(months).toEqual([3]);
+  });
 });
 
 describe("shaking a phone", () => {

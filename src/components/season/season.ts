@@ -1,8 +1,10 @@
-export type Season = "winter" | null;
+export type Season = "winter" | "newYear" | null;
 
-/** Which decoration the date calls for. Winter runs from December to the end of February. */
+/** Which decoration the date calls for. Winter runs from December to the end of February, and Khmer New Year is in the middle of April. */
 export function seasonAt(date: Date): Season {
-  return [11, 0, 1].includes(date.getMonth()) ? "winter" : null;
+  const month = date.getMonth();
+  if (month === 3) return "newYear";
+  return [11, 0, 1].includes(month) ? "winter" : null;
 }
 
 /**
