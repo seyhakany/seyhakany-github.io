@@ -31,7 +31,7 @@ export default function NewVersion() {
       <Season />
       <BrandIntro />
       <VersionToggle current="new" />
-      <VersionSwitch />
+      <VersionSwitch current="new" />
       <script
         type="application/ld+json"
         // Built only from constants in this repository; "<" is escaped so it cannot close the tag.

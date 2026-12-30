@@ -36,7 +36,7 @@ export default function ClassicLayout({ children }: { children: ReactNode }) {
           </Box>
         </ThemeContextProvider>
         <VersionToggle current="classic" />
-        <VersionSwitch />
+        <VersionSwitch current="classic" />
       </body>
     </html>
   );

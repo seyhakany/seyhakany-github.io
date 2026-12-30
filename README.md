@@ -49,6 +49,9 @@ installed Chromium instead.
 | `src/experience/quality` | Device tiers, frame rate guard and WebGL detection |
 | `src/experience/scene` | Scene parts, each with its own cleanup |
 
+The Classic / New switch flies through pictures of both versions. After changing how the top of
+either page looks, run `yarn build && yarn switch-pictures` to take them again.
+
 To add a project, add it to `src/content/portfolio.ts`. The page, camera and scene follow.
 
 ## Résumé

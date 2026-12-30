@@ -2,24 +2,25 @@
 import { useEffect } from "react";
 import { supportsWebGL } from "@/experience/quality/tiers";
 import { SWITCH_END, SWITCH_KEY } from "./arrivalScript";
-import type { SwitchScene } from "./switchScene";
+import { loadPictures, type VersionId } from "./pictures";
 import "./switch.css";
 
 /** How long a click may wait for the 3D code before the browser simply follows the link. */
-const PATIENCE = 1500;
+const PATIENCE = 2500;
 
 const load = () => import("./switchScene");
 const wait = (time: number) => new Promise<null>((resolve) => setTimeout(resolve, time, null));
 
-function mountScene(create: (canvas: HTMLCanvasElement) => SwitchScene) {
+async function mountScene(current: VersionId) {
+  const [{ createSwitchScene }, pictures] = await Promise.all([load(), loadPictures(current)]);
   const canvas = document.createElement("canvas");
   canvas.className = "version-switch-canvas";
   canvas.setAttribute("aria-hidden", "true");
-  document.body.append(canvas);
   try {
-    const scene = create(canvas);
+    const scene = await createSwitchScene(canvas, pictures);
     return {
       scene,
+      show: () => document.body.append(canvas),
       remove() {
         scene.dispose();
         canvas.remove();
@@ -31,17 +32,19 @@ function mountScene(create: (canvas: HTMLCanvasElement) => SwitchScene) {
   }
 }
 
+type Mounted = Awaited<ReturnType<typeof mountScene>>;
+
 /**
  * Plays the 3D switch for every link marked with data-switch-version. Those are ordinary links,
  * so they also work without JavaScript or WebGL, in a new tab, and with reduced motion.
  */
-export function VersionSwitch() {
+export function VersionSwitch({ current }: { current: VersionId }) {
   useEffect(() => {
     const root = document.documentElement;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const listeners = new AbortController();
     const { signal } = listeners;
-    let mounted: ReturnType<typeof mountScene> | null = null;
+    let mounted: Mounted | null = null;
     let busy = false;
 
     const clear = () => {
@@ -62,11 +65,16 @@ export function VersionSwitch() {
     const arrive = async () => {
       busy = true;
       try {
-        const { createSwitchScene } = await load();
+        // The pictures start with the version that the visitor is leaving.
+        const next = await mountScene(current === "new" ? "classic" : "new");
         // The time limit may have uncovered the page already.
-        if (signal.aborted || !root.dataset.switch) return;
-        mounted = mountScene(createSwitchScene);
+        if (signal.aborted || !root.dataset.switch) {
+          next.remove();
+          return;
+        }
+        mounted = next;
         mounted.scene.showClosed();
+        mounted.show();
         root.dataset.switch = "opening";
         await mounted.scene.open();
       } catch {
@@ -81,9 +89,13 @@ export function VersionSwitch() {
       // Warms the cache, so the next page is ready when the wall has closed.
       fetch(href).catch(() => undefined);
       try {
-        const loaded = await Promise.race([load(), wait(PATIENCE)]);
-        if (loaded && !signal.aborted) {
-          mounted = mountScene(loaded.createSwitchScene);
+        const mounting = mountScene(current);
+        const next = await Promise.race([mounting, wait(PATIENCE)]);
+        if (!next) void mounting.then((late) => late.remove()).catch(() => undefined);
+        else if (signal.aborted) next.remove();
+        else {
+          mounted = next;
+          mounted.show();
           const picture = await mounted.scene.close();
           sessionStorage.setItem(SWITCH_KEY, picture);
           // The switch takes the place of the brand intro.
@@ -116,7 +128,7 @@ export function VersionSwitch() {
 
     if (root.dataset.switch) void arrive();
     const preload = window.setTimeout(() => {
-      if (!calm.matches) void load().catch(() => undefined);
+      if (!calm.matches) void Promise.all([load(), loadPictures(current)]).catch(() => undefined);
     }, 2500);
 
     return () => {
@@ -124,6 +136,6 @@ export function VersionSwitch() {
       listeners.abort();
       clear();
     };
-  }, []);
+  }, [current]);
   return null;
 }
