@@ -5,7 +5,6 @@ import { useRef } from "react";
 import { useContent } from "@/components/language/languageStore";
 import { Glass } from "@/components/ui/Glass";
 import { MaskedText, Reveal } from "@/components/ui/Reveal";
-import { experience } from "@/content/portfolio";
 import { ABOUT, FIRST_SKILL } from "@/experience/stages";
 import portrait from "../../../public/images/profile/kany.jpg";
 import styles from "./sections.module.css";
@@ -133,23 +132,32 @@ function Portrait() {
 }
 
 function Career() {
-  const { period, roles, text } = useContent();
-  const ref = useRef<HTMLOListElement>(null);
+  const { jobs, text } = useContent();
+  const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "end 0.6"] });
   return (
     <Reveal>
-      <h3 className={styles.minorTitle}>
-        {experience.company}
-        <span className={styles.period}>{period}</span>
-      </h3>
-      <ol className={styles.career} ref={ref}>
-        <motion.span className={styles.careerLine} style={{ scaleY: scrollYProgress }} aria-hidden />
-        {roles.map((role, index) => (
-          <li key={role} aria-current={index === roles.length - 1 ? "step" : undefined}>
-            {role}
-          </li>
+      {/* The current job comes first, while the steps in the scene climb from the first job to it. */}
+      <div className={styles.jobs} ref={ref}>
+        {jobs.toReversed().map(({ company, period, roles }, index) => (
+          <div key={company}>
+            <h3 className={styles.minorTitle}>
+              {company}
+              <span className={styles.period}>{period}</span>
+            </h3>
+            <ol className={styles.career} data-current={index === 0 || undefined}>
+              {roles.length > 1 && (
+                <motion.span className={styles.careerLine} style={{ scaleY: scrollYProgress }} aria-hidden />
+              )}
+              {roles.map((role, step) => (
+                <li key={role} aria-current={index === 0 && step === roles.length - 1 ? "step" : undefined}>
+                  {role}
+                </li>
+              ))}
+            </ol>
+          </div>
         ))}
-      </ol>
+      </div>
       <p className={`${styles.hint} ${styles.hintLine}`}>{text.stepHint}</p>
     </Reveal>
   );

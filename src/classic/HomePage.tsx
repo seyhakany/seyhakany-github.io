@@ -129,7 +129,7 @@ const HomePage = () => {
                 strokeWidth={5}
               >
                 <span className={Graduate_Font.className}>
-                  LEAD WEB DEVELOPER
+                  SENIOR FRONTEND DEVELOPER
                 </span>
               </RoughNotation>
             </div>

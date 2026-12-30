@@ -23,7 +23,7 @@ const socialImage = {
   url: `${basePath}/brand/images/social.png`,
   width: 1200,
   height: 630,
-  alt: "The SK logo in polished purple, blue and cyan metal beside the name Seyhakany Chheng, lead web developer",
+  alt: "The SK logo in polished purple, blue and cyan metal beside the name Seyhakany Chheng, senior frontend developer",
 };
 
 /** Both versions show the same portfolio, so search engines are pointed at the home page. */

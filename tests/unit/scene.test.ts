@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { fitDistance, poses, samplePose } from "@/experience/animation/poses";
+import { LAST_STEP } from "@/experience/animation/play";
+import { experience } from "@/content/portfolio";
 import { createWriting } from "@/experience/formations/writing";
 import { formations } from "@/experience/formations";
-import { careerStepCount } from "@/experience/formations/careerSteps";
+import { careerStepCount, stepSpots } from "@/experience/formations/careerSteps";
 import { WINDOW_COLUMNS, WINDOW_ROWS, layoutParts, windowLayout } from "@/experience/formations/layout";
 import { TILE_COUNT, createTile } from "@/experience/formations/types";
 import { STAGE_COUNT } from "@/experience/stages";
 
-const context = { time: 3.2, theme: "dark" as const, focusX: 0, focusZ: -44, spins: [{ angle: 1 }, { angle: 2 }, { angle: 3 }], steps: [0, 0.4, 0, 1], writing: createWriting() };
+const context = { time: 3.2, theme: "dark" as const, focusX: 0, focusZ: -44, spins: [{ angle: 1 }, { angle: 2 }, { angle: 3 }], steps: [0, 0.4, 0, 1, 0], writing: createWriting() };
 
 describe("window layout", () => {
   it("uses every tile and only known parts", () => {
@@ -66,4 +68,9 @@ describe("camera", () => {
     const share = { width: 0.9, height: 0.45 };
     expect(fitDistance(10, 7, 32, 390 / 844, share)).toBeGreaterThan(fitDistance(10, 7, 32, 1.7, share));
   });
+});
+
+it("has a career step for every role", () => {
+  expect(stepSpots).toHaveLength(experience.flatMap((job) => job.roles).length);
+  expect(stepSpots).toHaveLength(LAST_STEP + 1);
 });

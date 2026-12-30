@@ -320,6 +320,11 @@
   font-weight: 500;
 }
 
+.jobs {
+  display: grid;
+  gap: 1.25rem;
+}
+
 .career {
   position: relative;
   margin: 0.75rem 0 0;
@@ -353,7 +358,7 @@
   background: var(--silver);
 }
 
-/* The same colours as the four steps in the scene. */
+/* The same colours as the five steps in the scene. */
 .career li:nth-of-type(2)::before {
   background: var(--cyan);
 }
@@ -364,6 +369,10 @@
 
 .career li:nth-of-type(4)::before {
   background: var(--purple);
+}
+
+.career[data-current] li::before {
+  background: #a78bfa;
 }
 
 .career li[aria-current] {

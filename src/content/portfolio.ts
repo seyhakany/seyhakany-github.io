@@ -20,7 +20,7 @@ import angularLogo from "../../public/images/tech/angular.png";
 
 export const person = {
   name: "Seyhakany Chheng",
-  role: "Lead web developer",
+  role: "Senior frontend developer",
   summary:
     "Meticulous web developer with over 7 years of front-end experience and a passion for responsive website design.",
   /** Shown under the name, for visitors who only read the first screen. */
@@ -148,11 +148,17 @@ export const projects: Project[] = [
   },
 ];
 
-export const experience = {
-  company: "Pathmazing Inc",
-  period: "Sep 2019 to present",
-  roles: ["Intern", "Junior web developer", "Senior web developer", "Lead web developer"],
-} as const;
+export type Job = { company: string; period: string; roles: readonly string[] };
+
+/** Oldest first. Each role is a step in the scene, so a new role needs a step in `careerSteps.ts`. */
+export const experience: readonly Job[] = [
+  {
+    company: "Pathmazing Inc",
+    period: "Sep 2019 to Mar 2025",
+    roles: ["Intern", "Junior web developer", "Senior web developer", "Lead web developer"],
+  },
+  { company: "Wing Bank", period: "Apr 2025 to present", roles: ["Senior frontend developer"] },
+];
 
 export const education = {
   degree: "Bachelor of Computer Science",

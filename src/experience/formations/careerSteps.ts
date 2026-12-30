@@ -2,13 +2,16 @@ import { Color } from "three";
 import { FLOOR_Y, STUDIO_Z } from "../stages";
 import type { Formation } from "./types";
 
-/** Four steps for four roles: intern, junior, senior and lead. */
-const FOOTPRINT = { columns: 5, rows: 4 };
-const LAYERS_PER_STEP = 3;
+/** One step for each role in `experience`. Five steps of these sizes use every tile. */
+const FOOTPRINT = { columns: 4, rows: 5 };
+const LAYERS_PER_STEP = 2;
 const CELL = 0.44;
 const LAYER = 0.38;
-const bodies = ["#1b2360", "#222c74", "#2a3589", "#33409e"].map((hex) => new Color(hex));
-const tops = ["#c6ccda", "#22d3ee", "#2f6bff", "#7038f5"].map((hex) => new Color(hex));
+const bodies = ["#1b2360", "#222c74", "#2a3589", "#33409e", "#3d4bb8"].map((hex) => new Color(hex));
+const tops = ["#c6ccda", "#22d3ee", "#2f6bff", "#7038f5", "#a78bfa"].map((hex) => new Color(hex));
+
+const MIDDLE_COLUMN = (bodies.length * FOOTPRINT.columns - 1) / 2;
+const MIDDLE_ROW = (FOOTPRINT.rows - 1) / 2;
 
 /** How far a chosen step rises. */
 export const STEP_LIFT = 0.32;
@@ -17,7 +20,7 @@ export const STEP_LIFT = 0.32;
 export const stepSpots = bodies.map((_, step) => {
   const height = LAYERS_PER_STEP * (step + 1) * LAYER;
   return {
-    x: (step * FOOTPRINT.columns + (FOOTPRINT.columns - 1) / 2 - 9.5) * CELL,
+    x: (step * FOOTPRINT.columns + (FOOTPRINT.columns - 1) / 2 - MIDDLE_COLUMN) * CELL,
     top: FLOOR_Y + height,
     width: FOOTPRINT.columns * CELL,
     depth: FOOTPRINT.rows * CELL,
@@ -28,15 +31,15 @@ export const stepSpots = bodies.map((_, step) => {
 type Cell = { x: number; y: number; z: number; color: Color; top: boolean; step: number };
 
 const cells: Cell[] = [];
-for (let step = 0; step < 4; step += 1) {
+for (let step = 0; step < bodies.length; step += 1) {
   const layers = LAYERS_PER_STEP * (step + 1);
   for (let layer = 0; layer < layers; layer += 1) {
     for (let i = 0; i < FOOTPRINT.columns * FOOTPRINT.rows; i += 1) {
       const top = layer === layers - 1;
       cells.push({
-        x: (step * FOOTPRINT.columns + (i % FOOTPRINT.columns) - 9.5) * CELL,
+        x: (step * FOOTPRINT.columns + (i % FOOTPRINT.columns) - MIDDLE_COLUMN) * CELL,
         y: FLOOR_Y + (layer + 0.5) * LAYER,
-        z: STUDIO_Z + (Math.floor(i / FOOTPRINT.columns) - 1.5) * CELL,
+        z: STUDIO_Z + (Math.floor(i / FOOTPRINT.columns) - MIDDLE_ROW) * CELL,
         color: top ? tops[step] : bodies[step],
         top,
         step,
