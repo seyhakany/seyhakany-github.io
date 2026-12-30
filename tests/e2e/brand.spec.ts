@@ -66,7 +66,7 @@ test("the guidelines page shows the flat mark without WebGL", async ({ page }) =
 });
 
 test("every page has the favicon, Apple icon and manifest, and they load", async ({ page }) => {
-  for (const path of ["./", "./new/", "./identity/", "./404.html"]) {
+  for (const path of ["./", "./new/", "./identity/", "./card/", "./404.html"]) {
     await page.goto(path);
     for (const selector of [
       'link[rel="icon"][href*="favicon.ico"]',

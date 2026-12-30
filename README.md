@@ -55,6 +55,16 @@ To add a project, add it to `src/content/portfolio.ts`. The page, camera and sce
 
 Edit `scripts/resume/resume.html`, then run `yarn resume` to rebuild `public/resume.pdf`.
 
+## Name card
+
+`/card/` shows the name card, saves the contact and prints eight cards on an A4 sheet. Its details
+come from `person` in `src/content/portfolio.ts` and `src/content/card.ts`. After changing them, run
+`yarn build && yarn card` to rebuild the print shop PDFs and the link preview in `public/brand/card`.
+The QR code holds the page's address, so printed cards stop working if the address changes.
+
+`name-card-nfc.pdf` is for cards with an NFC chip. Write the address of `/card/` to the chip as a URL
+record, and a phone that touches the card opens the page.
+
 ## Brand
 
 The SK mark is 21 points in `src/components/brand/geometry.json`. Every logo file, icon and 3D
