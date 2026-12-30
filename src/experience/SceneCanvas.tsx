@@ -2,14 +2,15 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { NeutralToneMapping, PCFShadowMap } from "three";
+import { setCanGreet } from "@/components/language/greeting";
 import { isCovered, subscribe } from "@/components/project/projectStore";
+import { isSplashing, prepareSplash, subscribeSplash } from "@/components/theme/splash";
 import styles from "./Experience.module.css";
 import { observeStages } from "./interaction/observeStages";
 import { FrameRateGuard } from "./quality/FrameRateGuard";
 import { detectTier, lowerTier, qualitySettings, type QualityTier } from "./quality/tiers";
 import { createRuntime, type Runtime, type SceneInputs } from "./runtime";
 import { Backdrop } from "./scene/Backdrop";
-import { Swirl } from "./scene/Swirl";
 import { Bloom } from "./scene/Bloom";
 import { Director } from "./scene/Director";
 import { Lighting } from "./scene/Lighting";
@@ -64,6 +65,15 @@ export default function SceneCanvas({ stage, theme, reducedMotion, onReady, onLo
   const still = reducedMotion || tooSlow;
   // A project's page hides the scene completely, so there is nothing to draw.
   const covered = useSyncExternalStore(subscribe, isCovered, () => false);
+  // The page behind the splash holds still, so all the power goes to the cubes.
+  const splashing = useSyncExternalStore(subscribeSplash, isSplashing, () => false);
+  useEffect(() => {
+    if (still) return;
+    setCanGreet(true);
+    return () => setCanGreet(false);
+  }, [still]);
+  const shadows = quality.shadowMapSize > 0;
+  useEffect(() => (still ? undefined : prepareSplash(shadows)), [shadows, still]);
   useEffect(() => {
     // Lets the page leave out hints about things that only happen in motion.
     document.documentElement.toggleAttribute("data-still", still);
@@ -77,7 +87,7 @@ export default function SceneCanvas({ stage, theme, reducedMotion, onReady, onLo
     <>
       <Canvas
         aria-hidden
-        frameloop={still || covered ? "demand" : "always"}
+        frameloop={still || covered || splashing ? "demand" : "always"}
         dpr={[1, quality.maxPixelRatio]}
         shadows={{ enabled: quality.shadowMapSize > 0, type: PCFShadowMap }}
         gl={{ antialias: tier !== "low", powerPreference: "high-performance", toneMapping: NeutralToneMapping }}
@@ -94,8 +104,7 @@ export default function SceneCanvas({ stage, theme, reducedMotion, onReady, onLo
         <Playthings runtime={runtime} still={still} labelRef={labelRef} />
         <Particles runtime={runtime} theme={theme} count={quality.particles} />
         {quality.bloom && <Bloom enabled={theme === "dark"} />}
-        <Swirl runtime={runtime} still={still} draws={!quality.bloom} />
-        {!still && !covered && <FrameRateGuard onStruggling={reduceQuality} onHopeless={stopMovement} />}
+        {!still && !covered && !splashing && <FrameRateGuard onStruggling={reduceQuality} onHopeless={stopMovement} />}
         <SceneEvents runtime={runtime} theme={theme} onReady={onReady} onLost={onLost} />
       </Canvas>
       <div ref={labelRef} className={styles.role} aria-hidden data-role-label />

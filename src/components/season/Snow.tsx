@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useContent } from "@/components/language/languageStore";
-import { currentVortex } from "@/components/theme/vortex";
 import styles from "./Snow.module.css";
 import { SnowField } from "./SnowField";
 import { createShakeDetector } from "./season";
@@ -105,7 +104,7 @@ export function Snowfall() {
       last = now;
       // Hidden behind a project's page, or on a device that already struggles with the scene.
       if (root.hasAttribute("data-still") || document.querySelector("dialog[open]")) return;
-      field.update(delta, root.dataset.theme === "light", currentVortex());
+      field.update(delta, root.dataset.theme === "light");
     });
     return () => {
       cancelAnimationFrame(frame);

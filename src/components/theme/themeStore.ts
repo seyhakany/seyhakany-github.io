@@ -1,7 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import type { ThemeName } from "@/experience/runtime";
-import { throughVortex } from "./vortex";
+import { throughSplash } from "./splash";
 import { THEME_KEY } from "./themeScript";
 
 const listeners = new Set<() => void>();
@@ -22,11 +22,11 @@ function setTheme(next: ThemeName) {
   for (const listener of listeners) listener();
 }
 
-/** Changes the theme inside a vortex that starts at the button where the 3D scene can draw one, and at once elsewhere. */
+/** Changes the theme behind a wave of cubes from the button where the 3D layer can draw one, and at once elsewhere. */
 export function toggleTheme(button?: Element) {
   const next = current() === "dark" ? "light" : "dark";
   const change = () => setTheme(next);
-  if (!button || !throughVortex(button, next === "light" ? 1 : -1, change)) change();
+  if (!button || !throughSplash(button, change)) change();
 }
 
 /** The theme on the html element, which both versions share. */

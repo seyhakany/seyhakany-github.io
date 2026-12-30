@@ -1,4 +1,3 @@
-import type { Vortex } from "@/components/theme/vortex";
 import { clamp, hash, smoothstep } from "@/experience/math";
 
 /** Width of one column of settled snow, in pixels. */
@@ -140,27 +139,9 @@ export class SnowField {
     this.wind = 900;
   }
 
-  /** Draws the snow in the air around the vortex and into it. */
-  private fallIn({ centre, spin }: Vortex, delta: number) {
-    this.shake();
-    for (const flake of this.flakes) {
-      const dx = centre.x - flake.x;
-      const dy = centre.y - flake.y;
-      const far = Math.hypot(dx, dy);
-      if (far < 26) {
-        Object.assign(flake, this.flake(-5));
-        continue;
-      }
-      const speed = (90000 / (far + 90) + 160) * delta;
-      flake.x += ((dx + dy * spin * 1.1) / far) * speed;
-      flake.y += ((dy - dx * spin * 1.1) / far) * speed;
-    }
-  }
-
-  update(delta: number, light: boolean, vortex: Vortex | null) {
+  update(delta: number, light: boolean) {
     this.time += delta;
     this.measure();
-    if (vortex) this.fallIn(vortex, delta);
     this.wind *= Math.exp(-delta * 3.2);
     const piles = Array.from(this.piles.values()).filter(this.visible);
 

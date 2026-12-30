@@ -243,7 +243,7 @@ for (const way of ["button", "iPhone"]) {
   });
 }
 
-test("the page comes back whole after the vortex and after a change of language", async ({ page }) => {
+test("the page comes back whole after the splash and after a change of language", async ({ page }) => {
   const problems = watchProblems(page);
   await page.goto("./");
   await expect.poll(() => sceneState(page), { timeout: 30_000 }).toBe("ready");
@@ -251,12 +251,36 @@ test("the page comes back whole after the vortex and after a change of language"
   const place = await title.boundingBox();
   await page.getByRole("button", { name: "Switch to light theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator("html")).not.toHaveAttribute("data-vortex");
+  await expect(page.locator("html")).not.toHaveAttribute("data-splash", /.*/, { timeout: 20_000 });
+  await expect(page.locator("[data-splash-canvas]")).toHaveCount(0);
   await expect.poll(() => title.boundingBox()).toEqual(place);
   await page.locator("header button[lang=km]").click();
   await expect(page.locator("html")).toHaveAttribute("lang", "km");
   await expect(page.getByRole("link", { name: "មើលប្រវត្តិរូប" })).toBeVisible();
   await expect(page.locator("header button[lang=en]")).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("the theme changes behind a splash of cubes, which then leaves nothing behind", async ({ page }) => {
+  const problems = watchProblems(page);
+  // A small page and a clock of its own, because software graphics are far too slow for the real one.
+  await page.setViewportSize({ width: 360, height: 480 });
+  await page.clock.install({ time: new Date(2027, 5, 10) });
+  await page.goto("./");
+  const html = page.locator("html");
+  await expect(async () => {
+    await page.clock.runFor(100);
+    await expect(html).toHaveAttribute("data-splash-ready", /.*/, { timeout: 50 });
+  }).toPass({ timeout: 40_000 });
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 200));
+  await page.getByRole("button", { name: "Switch to light theme" }).dispatchEvent("click");
+  await expect(html).toHaveAttribute("data-splash");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await page.clock.runFor(700);
+  await expect(page.locator("[data-splash-canvas]")).toHaveCount(1);
+  await page.clock.runFor(1500);
+  await expect(html).not.toHaveAttribute("data-splash");
+  await expect(page.locator("[data-splash-canvas]")).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 

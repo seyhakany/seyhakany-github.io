@@ -1,4 +1,3 @@
-import type { Vortex } from "@/components/theme/vortex";
 import { clamp } from "@/experience/math";
 
 /** Jasmine is white and slim. Romduol, the national flower, is pale yellow and thick. */
@@ -60,19 +59,9 @@ export class PetalField {
     };
   }
 
-  update(delta: number, light: boolean, vortex: Vortex | null) {
+  update(delta: number, light: boolean) {
     this.time += delta;
     for (const petal of this.petals) {
-      if (vortex) {
-        const dx = vortex.centre.x - petal.x;
-        const dy = vortex.centre.y - petal.y;
-        const far = Math.hypot(dx, dy);
-        const step = (90000 / (far + 90) + 160) * delta;
-        petal.x += ((dx + dy * vortex.spin * 1.1) / Math.max(far, 1)) * step;
-        petal.y += ((dy - dx * vortex.spin * 1.1) / Math.max(far, 1)) * step;
-        if (far < 26) Object.assign(petal, this.petal(-20));
-        continue;
-      }
       petal.y += petal.speed * delta;
       petal.x += Math.sin(this.time * 1.1 + petal.phase) * petal.sway * delta;
       if (petal.y > this.height + 20) Object.assign(petal, this.petal(-20));
