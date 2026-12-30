@@ -8,7 +8,7 @@ import { ActionLink } from "@/components/ui/ActionLink";
 import { CopyEmail } from "@/components/ui/CopyEmail";
 import { MaskedText, Reveal } from "@/components/ui/Reveal";
 import { person } from "@/content/portfolio";
-import { resumeHref } from "@/content/site";
+import { cardHref, resumeHref } from "@/content/site";
 import { CONTACT } from "@/experience/stages";
 import styles from "./sections.module.css";
 
@@ -42,6 +42,7 @@ export function Contact() {
             <CopyEmail email={person.email} />
             <ActionLink href={person.links.linkedIn}>LinkedIn</ActionLink>
             <ActionLink href={resumeHref}>{text.resume}</ActionLink>
+            <ActionLink href={cardHref}>{text.nameCard}</ActionLink>
             <ActionLink href={person.links.github}>GitHub</ActionLink>
             <ActionLink href={person.links.facebook}>Facebook</ActionLink>
           </div>

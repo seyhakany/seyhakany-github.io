@@ -14,6 +14,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "card": "node scripts/card/build.mjs",
     "resume": "node scripts/resume/build.mjs",
     "brand": "node scripts/brand/build-logos.mjs && node scripts/brand/build-glb.mjs"
   },
@@ -25,6 +26,7 @@
     "@react-three/fiber": "9.8.2",
     "motion": "15.0.3",
     "next": "16.5.3",
+    "qrcode-generator": "2.0.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-rough-notation": "1.0.8",

@@ -26,6 +26,9 @@ export const person = {
   /** Shown under the name, for visitors who only read the first screen. */
   facts: ["7+ years", "React and Next.js", "Phnom Penh"],
   email: "seyhakany8@gmail.com",
+  phone: "+855 10 715 526",
+  city: "Phnom Penh",
+  country: "Cambodia",
   links: {
     linkedIn: "https://www.linkedin.com/in/chheng-seyhakany-1975a814a",
     facebook: "https://www.facebook.com/seyha.kany.1",

@@ -11,6 +11,9 @@ export const site = {
 export const classicHref = `${basePath}/`;
 export const newVersionHref = `${basePath}/new/`;
 
+/** The digital name card, which its printed copies link to with a QR code. */
+export const cardHref = `${basePath}/card/`;
+
 export const resumeHref = `${basePath}/resume.pdf`;
 
 /** Page sections in scroll order that appear in the navigation. */
