@@ -21,7 +21,7 @@ export type Play = {
   burst: { x: number; y: number; startedAt: number };
 };
 
-export const LAST_STEP = 3;
+export const LAST_STEP = 4;
 const HOP_SECONDS = 0.5;
 const FRICTION = 0.9;
 /** Radians per second below which a logo turns to face the visitor. */
@@ -34,7 +34,7 @@ const waiting: Marker = { from: 0, to: 0, progress: 1, target: 0, sent: false };
 
 export const createPlay = (skills: number): Play => ({
   spins: Array.from({ length: skills }, () => ({ angle: 0, velocity: 0, held: null })),
-  steps: [0, 0, 0, 0],
+  steps: Array.from({ length: LAST_STEP + 1 }, () => 0),
   marker: { ...waiting },
   burst: { x: 0, y: 0, startedAt: -100 },
 });

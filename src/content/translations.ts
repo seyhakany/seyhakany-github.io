@@ -1,4 +1,4 @@
-import { education, experience, person, projects, skills, type Project, type Skill } from "./portfolio";
+import { education, experience, person, projects, skills, type Job, type Project, type Skill } from "./portfolio";
 import { navigation, type NavigationId } from "./site";
 
 export type Language = "en" | "km";
@@ -10,8 +10,7 @@ const english = {
   navigation: Object.fromEntries(navigation.map(({ id, label }) => [id, label])) as Record<NavigationId, string>,
   projects: projects as readonly Project[],
   skills: skills as readonly Skill[],
-  roles: experience.roles as readonly string[],
-  period: experience.period as string,
+  jobs: experience,
   education: education as { degree: string; school: string; period: string },
   text: {
     viewResume: "View résumé",
@@ -112,21 +111,29 @@ const skillsInKhmer: Record<Skill["id"], Pick<Skill, "versions" | "description">
   angular: { versions: "Angular 6", description: "បានប្រើដើម្បីថែទាំកម្មវិធីវេបដែលមានស្រាប់។" },
 };
 
+/** In the order of `experience`. */
+const jobsInKhmer: Pick<Job, "period" | "roles">[] = [
+  {
+    period: "កញ្ញា 2019 ដល់មីនា 2025",
+    roles: [
+      "កម្មសិក្សាការី",
+      "អ្នកអភិវឌ្ឍវេបសាយកម្រិតដំបូង",
+      "អ្នកអភិវឌ្ឍវេបសាយជាន់ខ្ពស់",
+      "អ្នកដឹកនាំការអភិវឌ្ឍវេបសាយ",
+    ],
+  },
+  { period: "មេសា 2025 ដល់បច្ចុប្បន្ន", roles: ["អ្នកអភិវឌ្ឍ front-end ជាន់ខ្ពស់"] },
+];
+
 const khmer: Content = {
-  tagline: "អ្នកដឹកនាំការអភិវឌ្ឍវេបសាយ ដែលបង្កើតវេបសាយម្តងមួយផ្នែកៗ។",
+  tagline: "អ្នកអភិវឌ្ឍ front-end ជាន់ខ្ពស់ ដែលបង្កើតវេបសាយម្តងមួយផ្នែកៗ។",
   facts: ["7+ ឆ្នាំ", "React និង Next.js", "ភ្នំពេញ"],
   summary:
     "អ្នកអភិវឌ្ឍវេបសាយដ៏ល្អិតល្អន់ ដែលមានបទពិសោធន៍ front-end ជាង 7 ឆ្នាំ និងស្រឡាញ់ការរចនាវេបសាយដែលសមស្របនឹងគ្រប់ទំហំអេក្រង់។",
   navigation: { home: "ដើម", projects: "គម្រោង", about: "អំពីខ្ញុំ", contact: "ទំនាក់ទំនង" },
   projects: projects.map((project) => ({ ...project, ...projectsInKhmer[project.id] })),
   skills: skills.map((skill) => ({ ...skill, ...skillsInKhmer[skill.id] })),
-  roles: [
-    "កម្មសិក្សាការី",
-    "អ្នកអភិវឌ្ឍវេបសាយកម្រិតដំបូង",
-    "អ្នកអភិវឌ្ឍវេបសាយជាន់ខ្ពស់",
-    "អ្នកដឹកនាំការអភិវឌ្ឍវេបសាយ",
-  ],
-  period: "កញ្ញា 2019 ដល់បច្ចុប្បន្ន",
+  jobs: experience.map((job, index) => ({ ...job, ...jobsInKhmer[index] })),
   education: {
     degree: "បរិញ្ញាបត្រវិទ្យាសាស្ត្រកុំព្យូទ័រ",
     school: "សាកលវិទ្យាល័យភូមិន្ទភ្នំពេញ",

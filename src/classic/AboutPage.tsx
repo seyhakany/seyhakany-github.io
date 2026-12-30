@@ -10,10 +10,15 @@ import Title from "./Title";
 
 const experiences = [
   {
+    position: "Senior Frontend Developer (present)",
+    date: "Apr 2025 - Present",
+    company: "Wing Bank",
+  },
+  {
     position: `Intern, 
     Junior Web Developer, 
-    Senior Web Developer, Lead Web Developer (present)`,
-    date: "Sep 2019 - Present",
+    Senior Web Developer, Lead Web Developer`,
+    date: "Sep 2019 - Mar 2025",
     company: "Pathmazing Inc",
     detail: ["coding", "testing", "deploying"],
   },

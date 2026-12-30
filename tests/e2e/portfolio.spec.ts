@@ -325,8 +325,8 @@ test("the tiles write a visitor's name", async ({ page }) => {
 test("a career step names its role when tapped", async ({ page }) => {
   const { wide, width, height } = await openAt(page, 8);
   const role = page.locator("[data-role-label]");
-  await expect(role).toHaveText("Lead web developer");
-  await page.mouse.click(...(wide ? ([width * 0.55, height * 0.68] as const) : ([width * 0.22, height * 0.38] as const)));
+  await expect(role).toHaveText("Senior frontend developer");
+  await page.mouse.click(...(wide ? ([width * 0.55, height * 0.68] as const) : ([width * 0.22, height * 0.43] as const)));
   await expect(role).toHaveText("Intern");
 });
 

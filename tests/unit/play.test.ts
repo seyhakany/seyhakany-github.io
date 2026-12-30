@@ -40,7 +40,7 @@ describe("career marker", () => {
       expect(Math.abs(play.marker.to - play.marker.from)).toBeLessThanOrEqual(1);
       visited.add(play.marker.to);
     }
-    expect([...visited]).toEqual([0, 1, 2, 3]);
+    expect([...visited]).toEqual([0, 1, 2, 3, 4]);
     expect(play.steps[LAST_STEP]).toBeCloseTo(1, 2);
     sendMarker(play, 0);
     for (let i = 0; i < 240; i += 1) advancePlay(play, ABOUT, FRAME);

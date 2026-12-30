@@ -5,7 +5,7 @@ the bottom of each opens the other behind a wall of 3D metal blades. To make the
 home page, swap the two pages in `src/app`.
 
 The new version is a static page with a scroll-driven 3D scene. 600 tiles form a browser window, then
-re-form for each section: a floor for the projects, four steps for the career, a logo for
+re-form for each section: a floor for the projects, five steps for the career, a logo for
 each framework, and finally the SK mark.
 
 Built with Next.js (static export), React, Three.js through React Three Fiber, and Motion.

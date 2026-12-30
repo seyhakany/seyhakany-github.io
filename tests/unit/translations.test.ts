@@ -16,6 +16,7 @@ describe("Khmer content", () => {
   });
 
   it("has the same number of roles, facts and skills", () => {
-    for (const key of ["roles", "facts", "skills"] as const) expect(content.km[key]).toHaveLength(content.en[key].length);
+    for (const key of ["jobs", "facts", "skills"] as const) expect(content.km[key]).toHaveLength(content.en[key].length);
+    content.en.jobs.forEach((job, index) => expect(content.km.jobs[index].roles).toHaveLength(job.roles.length));
   });
 });

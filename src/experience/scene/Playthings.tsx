@@ -68,7 +68,8 @@ function MarkTarget({ runtime, still }: Props) {
 
 /** Hops along the steps with the name of the role above it. */
 function Marker({ runtime, still, labelRef }: Props & { labelRef: RefObject<HTMLDivElement | null> }) {
-  const { roles } = useContent();
+  const { jobs } = useContent();
+  const roles = jobs.flatMap((job) => job.roles);
   const ref = useRef<Mesh>(null);
   const point = useRef(new Vector3());
   useFrame(({ camera, size }) => {
@@ -118,7 +119,7 @@ export function Playthings({ runtime, still, labelRef }: Props & { labelRef: Ref
       {skills.map(({ id }, index) => (
         <LogoHandle key={id} index={index} runtime={runtime} />
       ))}
-      {experience.roles.map((role, index) => (
+      {experience.flatMap((job) => job.roles).map((role, index) => (
         <StepTarget key={role} index={index} runtime={runtime} />
       ))}
       <Marker runtime={runtime} still={still} labelRef={labelRef} />
